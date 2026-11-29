@@ -55,6 +55,10 @@ PLY_VERSION=""
 
 if [ -f "/app/bin/retrodeck" ] || [ -f "/app/bin/retrodeck.sh" ] || [ "$FLATPAK_ID" = "net.retrodeck.retrodeck" ]; then
     export CFW_NAME="RetroDECK"
+elif [ -f /tmp/spruce_device_info.env ] && [ -d "/mnt/SDCARD/spruce" ]; then
+    ## spruce running on top of another firmware: on the AISLPC Pocket AIS that is AisOS,
+    ## a ROCKNIX fork whose os-release still names ROCKNIX. spruce writes the env file at boot.
+    export CFW_NAME="spruce"
 elif [ -f "/etc/rocknix-release" ] || [ -f "/storage/.config/rocknix" ] || grep -qi 'rocknix' /etc/os-release /usr/lib/os-release 2>/dev/null; then
     export CFW_NAME="ROCKNIX"
 elif [ -f "/etc/jelos-release" ] || [ -f "/storage/.config/jelos" ] || grep -qi 'jelos' /etc/os-release /usr/lib/os-release 2>/dev/null; then
