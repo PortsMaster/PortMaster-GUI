@@ -12,8 +12,8 @@ export ESUDOKILL="-1"
 export ESUDOKILL2="-1"
 
 if [ -n "$SDL_GAMECONTROLLERCONFIG" ]; then
-  printf '%s\n' "$SDL_GAMECONTROLLERCONFIG" > "$XDG_RUNTIME_DIR/gamecontrollerdb.txt"
-  export SDL_GAMECONTROLLERCONFIG_FILE="$XDG_RUNTIME_DIR/gamecontrollerdb.txt"
+  export SDL_GAMECONTROLLERCONFIG_FILE="${XDG_RUNTIME_DIR:-/tmp}/gamecontrollerdb.txt"
+  printf '%s\n' "$SDL_GAMECONTROLLERCONFIG" > "$SDL_GAMECONTROLLERCONFIG_FILE"
 elif [ -f "$HOME/.config/gamecontrollerdb.txt" ]; then
   export SDL_GAMECONTROLLERCONFIG_FILE="$HOME/.config/gamecontrollerdb.txt"
 else

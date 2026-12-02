@@ -8,16 +8,16 @@ system_paths() {
   for arg in "$@"; do
     case "$arg" in
       /dev/shm/*) ;;
-      /sys/*|/proc/*|/dev/*|/etc/*|/usr/*|/opt/*|/boot/*|/lib*/*|/var/*) return 0 ;;
+      /swapfile|/sys/*|/proc/*|/dev/*|/etc/*|/usr/*|/opt/*|/boot/*|/lib*/*|/var/*) return 0 ;;
     esac
   done
   return 1
 }
 
 case "${1##*/}" in
-  mount|umount|chmod|chown|systemctl|modprobe|sysctl|swapon|swapoff|mkswap)
+  mount|umount|chmod|chown|systemctl|modprobe|sysctl|swapon|swapoff|mkswap|zramctl)
     exec sudo "$@" ;;
-  mkdir|rm|tee|tar|cp|mv|touch|ln)
+  mkdir|rm|tee|tar|cp|mv|touch|ln|fallocate)
     system_paths "${@:2}" && exec sudo "$@" ;;
 esac
 

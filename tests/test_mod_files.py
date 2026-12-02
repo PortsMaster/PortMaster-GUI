@@ -91,6 +91,21 @@ def test_hippos_control_uses_the_launchers_mappings(tmp_path):
     assert esudo == f"{tmp_path}/hippos/esudo"
 
 
+def test_hippos_control_mappings_without_xdg_runtime_dir(tmp_path):
+    result = subprocess.run(
+        ["bash", "-c",
+         'source() { :; }\n'
+         'unset XDG_RUNTIME_DIR\n'
+         'SDL_GAMECONTROLLERCONFIG="030000005e0400008e02000014010000,Xbox 360,a:b0,platform:Linux,"\n'
+         f'HOME="{tmp_path}"\ncontrolfolder="{tmp_path}"\n'
+         f'. "{PM_DIR}/hippos/control.txt"\n'
+         'echo "$SDL_GAMECONTROLLERCONFIG_FILE"\n'],
+        capture_output=True, text=True, timeout=30)
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "/tmp/gamecontrollerdb.txt"
+
+
 def test_hippos_control_without_a_controller_keeps_the_db_out_of_the_environment(tmp_path):
     ## No launcher mappings: get_controls must not load the whole gamecontrollerdb (E2BIG).
     result = subprocess.run(
@@ -126,6 +141,12 @@ def test_hippos_control_without_a_controller_keeps_the_db_out_of_the_environment
     ## File operations on system paths.
     ('echo 1 | $ESUDO tee /sys/devices/system/cpu/cpu0/online', "sudo"),
     ('$ESUDO cp -f "$controlfolder/gamecontrollerdb.txt" /etc/gamecontrollerdb.txt', "sudo"),
+    ## Swap set up by ports (Rise of the Triad, Ion Fury and others).
+    ('$ESUDO zramctl --reset /dev/zram0', "sudo"),
+    ('$ESUDO zramctl --find --size 384M', "sudo"),
+    ('$ESUDO rm -f /swapfile', "sudo"),
+    ('$ESUDO fallocate -l 384M /swapfile', "sudo"),
+    ('$ESUDO fallocate -l 384M "$GAMEDIR/data.img"', "user"),
     ## ESUDO handed to another program as a command (the Westonpack 0.2.8 test suite's setsid launcher).
     ('setsid --wait bash -c \'exec "$@"\' session $ESUDO env WP=1 ./pugwash', "user"),
     ('setsid --wait bash -c \'exec "$@"\' session $ESUDO mount "$controlfolder/libs/${weston_runtime}.squashfs" "$weston_dir"', "sudo"),
@@ -136,7 +157,7 @@ def test_hippos_esudo_decides_by_command(tmp_path, line, runs_as):
     stubs = tmp_path / "bin"
     stubs.mkdir()
     ## Every command only says how it was run: nothing is mounted, written or killed.
-    for cmd in ("env", "pugwash", "mkdir", "rm", "tee", "tar", "cp", "kill", "chmod", "mount", "umount", "systemctl", "sudo"):
+    for cmd in ("env", "pugwash", "mkdir", "rm", "tee", "tar", "cp", "kill", "chmod", "mount", "umount", "systemctl", "zramctl", "fallocate", "sudo"):
         stub = stubs / cmd
         stub.write_text(f"#!/bin/sh\necho {'sudo' if cmd == 'sudo' else 'user'}\n")
         stub.chmod(0o755)
