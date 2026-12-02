@@ -45,6 +45,8 @@ The scripts skip extracting `pylibs.zip` when run from a git checkout. On a devi
 
 Device info comes from `harbourmaster.hardware.HardwareDetector`, which reads the env file written by the `device_info.txt` shell script, or uses the process environment directly if `DEVICE_NAME` / `DEVICE_CPU` / `CFW_NAME` are set. Set those env vars to emulate another device; the tests rely on this too. The result is memoised in `hardware._CACHED_DICT`.
 
+The startup warning goes by that firmware name (`device_info()['name']`, CFW_NAME in lower case, its first word): `pugwash/scenes/startup.py` lists the firmware with full support (`FULL_SUPPORT`: no warning) and partial support (`PARTIAL_SUPPORT`: told once, `warnings_seen` in config.json); anything else is unsupported. Unsupported firmware and less than 1GB of RAM (on any firmware) come back every 5-13 days (`warning_time`). A development checkout (`HM_TESTING`) skips the firmware check.
+
 ## Tests
 
 `tests/` (pytest, not shipped). `tests/conftest.py` sets the `HM_*_DIR` and device env vars **before** importing `harbourmaster`, because `config.py` resolves directories at import time. It also blocks `requests`, so no test touches the network; patch `harbourmaster.util.net` to fake downloads (all network calls in `harbourmaster.source` go through it). Key fixtures:

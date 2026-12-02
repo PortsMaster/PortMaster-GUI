@@ -30,6 +30,7 @@ SHOTS = (
     ("selection_images", "Selection list + images"),
     ("selection_description_images", "Selection list + description + images"),
     ("disclaimer", "Disclaimer"),
-    ("warning_trimui", "Unsupported system warning (TrimUI)"),
-    ("warning_long", "Unsupported system warning (spruce, low RAM)"),
+    ("warning_partial", "Startup warning (partly supported firmware)"),
+    ("warning_unknown", "Startup warning (unsupported firmware)"),
+    ("warning_long", "Startup warning (unsupported firmware, low RAM)"),
     )

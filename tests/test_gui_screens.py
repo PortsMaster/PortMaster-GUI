@@ -4,7 +4,6 @@
 # firmware warnings), port info, the runtime manager, themes and colour schemes.
 
 import json
-from pathlib import Path
 
 import pytest
 import sdl2
@@ -48,61 +47,81 @@ def bar(scene):
 
 ################################################################################
 ## Startup warnings
-class Root:
-    def __init__(self, tmp_path):
-        self.root = tmp_path / "root"
-        self.root.mkdir()
-
-    def __call__(self, *args):
-        path = Path(*args)
-        return self.root / path.relative_to("/") if path.is_absolute() else path
-
-    def write(self, absolute, data=""):
-        path = self.root / absolute.lstrip("/")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        if isinstance(data, bytes):
-            path.write_bytes(data)
-        else:
-            path.write_text(data)
-
-
-@pytest.fixture
-def device_root(pugwash, tmp_path, monkeypatch):
-    from pugwash.scenes import startup
-    root = Root(tmp_path)
-    monkeypatch.setattr(startup, "Path", root)
-    return root
-
-
-def warnings_for(ram=4096):
+def warnings_for(name, ram=4096, check_firmware=True):
     from pugwash.scenes.startup import get_startup_warnings
-    return [keyword for keyword, reason, suggestion in get_startup_warnings({'ram': ram})]
+    return [keyword for keyword, reason, suggestion in
+            get_startup_warnings({'name': name, 'ram': ram}, check_firmware=check_firmware)]
 
 
-def test_no_warnings(device_root):
-    assert warnings_for() == []
-
-
-@pytest.mark.parametrize("files, expected", [
-    ({"/mnt/SDCARD/spruce/x": ""}, ["spruce"]),
-    ({"/mnt/SDCARD/autorun.inf": "[autorun]\nlabel=CrossMix-OS\n"}, ["crossmix"]),
-    ({"/mnt/SDCARD/.system/version.txt": "NextUI 6.0\n"}, ["nextui"]),
-    ({"/etc/trimui_device.txt": "tg5040"}, ["trimui"]),
-    ## A known firmware is named, not the generic TrimUI one.
-    ({"/etc/trimui_device.txt": "tg5040", "/mnt/SDCARD/.system/version.txt": "NextUI"}, ["nextui"]),
-    ({"/mnt/SDCARD/autorun.inf": b"\xff\xfe binary"}, []),
-    ({"/mnt/SDCARD/autorun.inf": "other"}, []),
+@pytest.mark.parametrize("name, level", [
+    ("rocknix", 'full'), ("muos", 'full'), ("knulli", 'full'), ("amberelec", 'full'), ("darkos", 'full'),
+    ("arkos", 'partial'), ("arkos wummle", 'partial'), ("ArkOS AeUX", 'partial'), ("spruce", 'partial'),
+    ("unofficialos", 'partial'), ("jelos", 'partial'), ("darkosre", 'partial'), ("retrodeck", 'partial'),
+    ## Everything else: firmware PortMaster doesn't know, or one it knows doesn't work well.
+    ("batocera.linux", 'unknown'), ("trimui", 'unknown'), ("crossmix-os", 'unknown'), ("unknown", 'unknown'),
+    ("", 'unknown'), (None, 'unknown'),
     ])
-def test_firmware_warnings(device_root, files, expected):
-    for path, data in files.items():
-        device_root.write(path, data)
-
-    assert warnings_for() == expected
+def test_support_level(pugwash, name, level):
+    from pugwash.scenes.startup import support_level
+    assert support_level(name) == level
 
 
-def test_low_ram_warning(device_root):
-    assert warnings_for(ram=512) == ["lowram"]
-    assert warnings_for(ram=1024) == []
+@pytest.mark.parametrize("name, expected", [("muos", []), ("spruce", ["partial"]), ("crossmix-os", ["unknown"])])
+def test_firmware_warnings(pugwash, name, expected):
+    assert warnings_for(name) == expected
+
+
+def test_partial_names_the_firmware(pugwash):
+    from pugwash.scenes.startup import get_startup_warnings
+    (keyword, reason, suggestion), = get_startup_warnings({'name': "arkos wummle", 'ram': 4096})
+    assert reason == "ArkOS has partial PortMaster support."
+
+
+def test_low_ram_warning_on_any_firmware(pugwash):
+    assert warnings_for("muos", ram=512) == ["lowram"]
+    assert warnings_for("spruce", ram=512) == ["partial", "lowram"]
+    assert warnings_for("unknown", ram=512) == ["unknown", "lowram"]
+    assert warnings_for("muos", ram=1024) == []
+
+
+def test_development_checkout_skips_the_firmware(pugwash):
+    ## A checkout's firmware is "unknown": only the RAM is checked.
+    assert warnings_for("unknown", check_firmware=False) == []
+    assert warnings_for("unknown", ram=512, check_firmware=False) == ["lowram"]
+
+
+PARTIAL = ('partial', "Partial.", "Switch.")
+UNKNOWN = ('unknown', "Unknown.", "Switch.")
+LOWRAM = ('lowram', "Low RAM.", None)
+
+
+@pytest.mark.parametrize("cfg, warnings, expected", [
+    ## Nothing seen yet: all of them.
+    ({}, [PARTIAL, LOWRAM], [PARTIAL, LOWRAM]),
+    ## Partial support is told once, ever...
+    ({'warnings_seen': ['partial']}, [PARTIAL], []),
+    ## ...low RAM and unknown firmware every few days.
+    ({'warnings_seen': ['partial'], 'warning_time': "2026-12-01"}, [PARTIAL, LOWRAM], [LOWRAM]),
+    ({'warnings_seen': ['partial'], 'warning_time': "2026-12-09"}, [PARTIAL, LOWRAM], []),
+    ({'warning_time': "2026-12-09"}, [PARTIAL, LOWRAM], [PARTIAL]),
+    ({'warning_time': "2026-12-01"}, [UNKNOWN], [UNKNOWN]),
+    ({'warning_time': "2026-12-02"}, [UNKNOWN], []),
+    ])
+def test_due_warnings(pugwash, cfg, warnings, expected):
+    from pugwash.scenes.startup import due_warnings
+    assert due_warnings(warnings, cfg, today="2026-12-02") == expected
+
+
+def test_warnings_seen(pugwash):
+    from pugwash.scenes.startup import warnings_seen
+
+    cfg = {}
+    warnings_seen(cfg, [PARTIAL])
+    ## Only once-only warnings were shown: no next time to wait for.
+    assert cfg == {'warnings_seen': ['partial']}
+
+    warnings_seen(cfg, [PARTIAL, LOWRAM])
+    assert cfg['warnings_seen'] == ['partial'] and cfg['warning_time'] > "2000"
 
 
 def test_next_warning_time(pugwash):
@@ -133,11 +152,13 @@ def root_scene(gui):
     ({'disclaimer': True}, [('lowram', "Low RAM", None)], "StartupWarningScene"),
     ({'disclaimer': True, 'warning_time': "2999-01-01"}, [('lowram', "Low RAM", None)], "MainMenuScene"),
     ({'disclaimer': True, 'warning_time': "2000-01-01"}, [('lowram', "Low RAM", None)], "StartupWarningScene"),
+    ({'disclaimer': True, 'warning_time': "2999-01-01"}, [('partial', "Partial", None)], "StartupWarningScene"),
+    ({'disclaimer': True, 'warnings_seen': ['partial']}, [('partial', "Partial", None)], "MainMenuScene"),
     ])
 def test_temp_menu_routes(screen_gui, monkeypatch, cfg, warnings, expected):
     from pugwash.scenes import startup
-    monkeypatch.setattr(startup, "get_startup_warnings", lambda info: warnings)
-    for key in ('disclaimer', 'warning_time'):
+    monkeypatch.setattr(startup, "get_startup_warnings", lambda info, check_firmware=True: warnings)
+    for key in ('disclaimer', 'warning_time', 'warnings_seen'):
         screen_gui.hm.cfg_data.pop(key, None)
     screen_gui.hm.cfg_data.update(cfg)
 
@@ -150,7 +171,7 @@ def test_temp_menu_routes(screen_gui, monkeypatch, cfg, warnings, expected):
 @pytest.mark.parametrize("warnings, expected", [([], "MainMenuScene"), ([('lowram', "Low RAM", None)], "StartupWarningScene")])
 def test_disclaimer_accept(waited, monkeypatch, warnings, expected):
     from pugwash.scenes import startup
-    monkeypatch.setattr(startup, "get_startup_warnings", lambda info: warnings)
+    monkeypatch.setattr(startup, "get_startup_warnings", lambda info, check_firmware=True: warnings)
     waited.scenes = [('root', [startup.DisclaimerScene(waited)])]
     root_scene(waited).do_draw()
 
@@ -186,22 +207,29 @@ def test_disclaimer_quit(waited, monkeypatch, answer):
 
 def test_warning_screen(waited, monkeypatch):
     from pugwash.scenes import startup
-    warnings = [
-        ('spruce', "SpruceOS is not supported by PortMaster.", "Switch."),
-        ('lowram', "Low RAM.", None),
-        ('other', "Other.", "Switch."),
-        ]
+    for key in ('warning_time', 'warnings_seen'):
+        waited.hm.cfg_data.pop(key, None)
+    warnings = [PARTIAL, LOWRAM, ('other', "Other.", "Switch.")]
     waited.scenes = [('root', [startup.StartupWarningScene(waited, warnings)])]
     root_scene(waited).do_draw()
 
     text = root_scene(waited).tags['disclaimer_text'].text
     ## Each reason, then each suggestion once.
-    assert text == "SpruceOS is not supported by PortMaster.\nLow RAM.\nOther.\nMany ports will not work.\n\nSwitch."
+    assert text == "Partial.\nLow RAM.\nOther.\nMany ports will not work.\n\nSwitch."
     assert "I Understand" in bar(root_scene(waited))
 
     press(waited, monkeypatch, 'A')
     assert waited.hm.cfg_data['warning_time'] > "2000"
+    assert waited.hm.cfg_data['warnings_seen'] == ['partial']
     assert type(root_scene(waited)).__name__ == "MainMenuScene"
+
+
+def test_partial_support_alone_says_some_ports(waited):
+    from pugwash.scenes import startup
+    waited.scenes = [('root', [startup.StartupWarningScene(waited, [PARTIAL])])]
+    root_scene(waited).do_draw()
+
+    assert root_scene(waited).tags['disclaimer_text'].text == "Partial.\nSome ports may not work.\n\nSwitch."
 
 
 def test_warning_screen_waits(screen_gui, monkeypatch):

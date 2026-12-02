@@ -319,29 +319,25 @@ def shot_disclaimer(gui):
     _root(gui, DisclaimerScene(gui))
 
 
-def _startup_warning(gui, keywords):
-    """The unsupported-system warning with these of get_startup_warnings()'s warnings."""
+def _startup_warning(gui, cfw_name, ram):
+    """The startup warning a device with this firmware and RAM (MB) gets."""
     from pugwash.scenes import StartupWarningScene
     from pugwash.scenes import startup
-    import unittest.mock
 
-    ## Its warnings come from looking at the device; pretend to be one that gets these.
-    def exists(path):
-        return {"/mnt/SDCARD/spruce": "spruce", "/etc/trimui_device.txt": "trimui"}.get(str(path).rstrip("/")) in keywords
-
-    with unittest.mock.patch.object(startup.Path, "exists", lambda self: exists(self)):
-        info = dict(harbourmaster.device_info(), ram=512 if "lowram" in keywords else 2048)
-        warnings = startup.get_startup_warnings(info)
-
-    _root(gui, StartupWarningScene(gui, warnings))
+    info = dict(harbourmaster.device_info(), name=cfw_name, ram=ram)
+    _root(gui, StartupWarningScene(gui, startup.get_startup_warnings(info)))
 
 
-def shot_warning_trimui(gui):
-    _startup_warning(gui, {"trimui"})
+def shot_warning_partial(gui):
+    _startup_warning(gui, "spruce", 2048)
+
+
+def shot_warning_unknown(gui):
+    _startup_warning(gui, "unknown", 2048)
 
 
 def shot_warning_long(gui):
-    _startup_warning(gui, {"spruce", "lowram"})
+    _startup_warning(gui, "unknown", 512)
 
 
 ## The catalogue's screens with their builders.
