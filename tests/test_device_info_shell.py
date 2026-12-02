@@ -197,6 +197,32 @@ def test_miniloong_model_on_loongos(shell, cfw, model, expected, tmp_path):
     assert run_fragment(command, script, tmp_path) == f"{cfw}|{expected}"
 
 
+@pytest.mark.parametrize("shell", SHELLS, ids=["bash", "busybox"])
+@pytest.mark.parametrize("spruce_env, spruce_dir, expected", [
+    ## spruce running on top of a ROCKNIX fork (AisOS on the AISLPC Pocket AIS): spruce.
+    (True, True, "spruce"),
+    ## Not running spruce: its env file is written at boot, its folder alone may be a leftover.
+    (False, True, "ROCKNIX"),
+    (True, False, "ROCKNIX"),
+    (False, False, "ROCKNIX"),
+    ])
+def test_running_spruce_before_rocknix(shell, spruce_env, spruce_dir, expected, tmp_path):
+    command = shell_or_skip(shell)
+    (tmp_path / "etc").mkdir()
+    (tmp_path / "etc" / "os-release").write_text('NAME="ROCKNIX"\n')
+    if spruce_env:
+        (tmp_path / "tmp").mkdir()
+        (tmp_path / "tmp" / "spruce_device_info.env").write_text("")
+    if spruce_dir:
+        (tmp_path / "mnt" / "SDCARD" / "spruce").mkdir(parents=True)
+
+    text = (PM_DIR / "device_info.txt").read_text()
+    detect = text[text.index('export CFW_NAME="Unknown"'):text.index("for dfile in")]
+    script = re.sub(r'(?<=[\s"])/(etc|usr|boot|userdata|opt|var|mnt|app|storage|tmp)/',
+                    lambda m: f"{tmp_path}/{m.group(1)}/", detect)
+    assert run_fragment(command, script + '\necho "$CFW_NAME"\n', tmp_path) == expected
+
+
 @pytest.mark.parametrize("width, height", [
     (640, 480), (1280, 720), (720, 720), (480, 320), (1280, 800), (720, 480), (1240, 1080), (1080, 1240),
     (1024, 768), (1920, 1152), (320, 240), (854, 480)])
