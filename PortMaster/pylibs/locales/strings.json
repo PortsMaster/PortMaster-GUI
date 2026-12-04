@@ -232,19 +232,19 @@
   ],
   "Updating": [
     "pylibs/harbourmaster/source/portmaster.py:42",
-    "pylibs/pugwash/theme.py:726"
+    "pylibs/pugwash/theme.py:730"
   ],
   "Fetching latest info": [
     "pylibs/harbourmaster/source/portmaster.py:46",
-    "pylibs/pugwash/theme.py:736"
+    "pylibs/pugwash/theme.py:740"
   ],
   "Done.": [
     "pylibs/harbourmaster/source/portmaster.py:165",
-    "pylibs/pugwash/theme.py:759"
+    "pylibs/pugwash/theme.py:763"
   ],
   "Fetching info": [
     "pylibs/harbourmaster/source/portmaster.py:197",
-    "pylibs/pugwash/theme.py:765"
+    "pylibs/pugwash/theme.py:769"
   ],
   "Unable to find {port_name}.": [
     "pylibs/harbourmaster/source/portmaster.py:418"
@@ -615,7 +615,7 @@
   ],
   "Main Menu": [
     "pylibs/pugwash/scenes/main_menu.py:17",
-    "pylibs/pugwash/scenes/startup.py:65"
+    "pylibs/pugwash/scenes/startup.py:118"
   ],
   "Hand curated lists of ports": [
     "pylibs/pugwash/scenes/main_menu.py:31"
@@ -654,8 +654,8 @@
   ],
   "Quit": [
     "pylibs/pugwash/scenes/main_menu.py:55",
-    "pylibs/pugwash/scenes/startup.py:129",
-    "pylibs/pugwash/scenes/startup.py:212"
+    "pylibs/pugwash/scenes/startup.py:183",
+    "pylibs/pugwash/scenes/startup.py:271"
   ],
   "Secret Mode {secret_mode}": [
     "pylibs/pugwash/scenes/main_menu.py:75"
@@ -692,8 +692,8 @@
   ],
   "Are you sure you want to exit PortMaster?": [
     "pylibs/pugwash/scenes/main_menu.py:124",
-    "pylibs/pugwash/scenes/startup.py:166",
-    "pylibs/pugwash/scenes/startup.py:242"
+    "pylibs/pugwash/scenes/startup.py:220",
+    "pylibs/pugwash/scenes/startup.py:301"
   ],
   "Options Menu": [
     "pylibs/pugwash/scenes/options.py:22"
@@ -1012,42 +1012,39 @@
   "Deleted runtime {runtime}": [
     "pylibs/pugwash/scenes/runtimes.py:169"
   ],
-  "For the best experience, switch to a supported firmware such as muOS or KNULLI.": [
-    "pylibs/pugwash/scenes/startup.py:20"
+  "For the best experience, use a firmware with full PortMaster support for your device.": [
+    "pylibs/pugwash/scenes/startup.py:51"
   ],
-  "SpruceOS is not supported by PortMaster.": [
-    "pylibs/pugwash/scenes/startup.py:24"
-  ],
-  "CrossMix-OS is not supported by PortMaster.": [
-    "pylibs/pugwash/scenes/startup.py:28"
-  ],
-  "NextUI is not supported by PortMaster.": [
-    "pylibs/pugwash/scenes/startup.py:34"
+  "{firmware} has partial PortMaster support.": [
+    "pylibs/pugwash/scenes/startup.py:59"
   ],
   "Your OS is not supported by PortMaster.": [
-    "pylibs/pugwash/scenes/startup.py:42"
+    "pylibs/pugwash/scenes/startup.py:63"
   ],
   "Your device has less than 1GB of RAM.": [
-    "pylibs/pugwash/scenes/startup.py:46"
+    "pylibs/pugwash/scenes/startup.py:67"
   ],
   "Disclaimer": [
-    "pylibs/pugwash/scenes/startup.py:103"
+    "pylibs/pugwash/scenes/startup.py:157"
   ],
   "Wait {seconds} seconds": [
-    "pylibs/pugwash/scenes/startup.py:127",
-    "pylibs/pugwash/scenes/startup.py:210"
+    "pylibs/pugwash/scenes/startup.py:181",
+    "pylibs/pugwash/scenes/startup.py:269"
   ],
   "Accept": [
-    "pylibs/pugwash/scenes/startup.py:129"
+    "pylibs/pugwash/scenes/startup.py:183"
   ],
   "Warning": [
-    "pylibs/pugwash/scenes/startup.py:177"
+    "pylibs/pugwash/scenes/startup.py:231"
+  ],
+  "Some ports may not work.": [
+    "pylibs/pugwash/scenes/startup.py:249"
   ],
   "Many ports will not work.": [
-    "pylibs/pugwash/scenes/startup.py:192"
+    "pylibs/pugwash/scenes/startup.py:251"
   ],
   "I Understand": [
-    "pylibs/pugwash/scenes/startup.py:212"
+    "pylibs/pugwash/scenes/startup.py:271"
   ],
   "Starting the theme editor...": [
     "pylibs/pugwash/scenes/theme_server.py:79"
@@ -1086,7 +1083,7 @@
     "pylibs/pugwash/theme.py:450"
   ],
   "Up to date already": [
-    "pylibs/pugwash/theme.py:733"
+    "pylibs/pugwash/theme.py:737"
   ],
   "You are switching from the {old_release_channel} to the {new_release_channel} version.\n\nDo you want to downgrade?": [
     "pylibs/pugwash/update.py:79"

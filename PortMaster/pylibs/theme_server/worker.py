@@ -139,6 +139,7 @@ def prepare_tools_dir(work, ports_config, theme_dir, scheme):
         'theme-scheme': scheme,
         'disclaimer': True,
         'warning_time': "9999-12-31",
+        'warnings_seen': ['partial'],
         'sfx-disabled': True,
         'music-disabled': True,
         }, indent=2))
