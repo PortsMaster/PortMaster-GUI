@@ -20,6 +20,13 @@ export LD_LIBRARY_PATH="/mnt/SDCARD/Persistent/portmaster/lib:$LD_LIBRARY_PATH"
 export ESUDO=""
 export ESUDOKILL="-1" # for 351Elec and EmuELEC use "-1" (numeric one) or "-k"
 
+# RetroArch is the build and config spruce uses on this device. Ports run
+# $raloc/retroarch and set raloc from CFW_NAME themselves, so keep ours.
+. /mnt/SDCARD/spruce/scripts/helperFunctions.sh
+ln -sf "/mnt/SDCARD/RetroArch/${RA_BIN_64:-$RA_BIN}" /tmp/retroarch
+readonly raloc="/tmp"
+readonly raconf="--config $(platform_path "/mnt/SDCARD/Saves/ra-configs/retroarch-%s.cfg")"
+
 export SDL_GAMECONTROLLERCONFIG_FILE="$controlfolder/gamecontrollerdb.txt"
 
 SDLDBFILE="${SDL_GAMECONTROLLERCONFIG_FILE}"
