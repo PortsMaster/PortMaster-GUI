@@ -76,7 +76,8 @@ for _dir in ("tools/PortMaster", "ports"):
 ## describes that device and PortMaster (control.txt, device_info.txt, funcs.txt):
 ## only what TEST_ENV says may count.
 _DEVICE_PREFIXES = ("DEVICE_", "CFW_", "DISPLAY_", "ANALOG_", "HM_")
-_DEVICE_KEYS = ("controlfolder", "directory", "PORTMASTER_HOME", "PM_FUNCS_VERSION", "PM_SCRIPTNAME", "PM_PORTNAME", "PM_VERSION")
+_DEVICE_KEYS = ("controlfolder", "directory", "PORTMASTER_HOME", "PM_FUNCS_VERSION", "PM_SCRIPTNAME", "PM_PORTNAME", "PM_VERSION",
+                "PM_RETROARCH", "PM_RETROARCH_CONFIG")
 for _key in list(os.environ):
     if _key.startswith(_DEVICE_PREFIXES) or _key in _DEVICE_KEYS:
         del os.environ[_key]
