@@ -24,6 +24,7 @@ class HarbourMaster(InfoMixin, PortsMixin, FeaturedMixin, InstallMixin, Runtimes
     """
     _PORTS_INFO = None
     _PORTS_DOWNLOAD = None
+    _PORTS_TRENDS = None
     _PORTERS = None
 
     CONFIG_VERSION = 2

@@ -30,6 +30,10 @@ class FeaturedPortsNavigationScene(BaseScene):
         self.set_buttons({'A': _('Select'), 'B': _('Back')})
         self.update_selection()
 
+    def scene_activated(self):
+        ## Back from a list or a menu inside this one: the featured_ports.* tags are that one's now.
+        self.update_selection()
+
     def update_selection(self):
         if len(self.items) == 0:
             return

@@ -42,6 +42,9 @@ from .featured import (
     FeaturedPortsNavigationScene,
     FeaturedPortsListScene,
     )
+from .discover import (
+    DiscoverScene,
+    )
 from .ports import (
     PortListBaseScene,
     FeaturedPortsScene,

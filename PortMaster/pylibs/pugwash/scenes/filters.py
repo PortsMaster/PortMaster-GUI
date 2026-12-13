@@ -44,6 +44,8 @@ class FiltersScene(BaseScene):
             "recently_added":   _("Recently Added"),
             "recently_updated": _("Recently Updated"),
             "total_downloads":  _("Total Downloads"),
+            "trending":         _("Trending"),
+            "downloads_month":  _("Downloads This Month"),
 
             # Genres.
             "action":           _("Action"),

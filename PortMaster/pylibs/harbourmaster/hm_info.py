@@ -81,6 +81,64 @@ def clean_ports_info(data):
     return result
 
 
+## The numbers port_trends.json gives each port (see PortMaster-Info's tools/port_trends.py).
+PORT_TREND_FIELDS = ('d7', 'd30', 'total', 'trend', 'new')
+
+
+def clean_port_trends(data):
+    """
+    port_trends.json from PortMaster-Info: {"as_of": date or None, "ports": {port: {field: number}}, "shelves": [...]}.
+    Missing, old or broken, it's empty, and everything using it falls back to what it did before.
+    """
+    result = {"as_of": None, "ports": {}, "shelves": []}
+    if not isinstance(data, dict):
+        return result
+
+    ## The Discover screen's shelves: {"id", "name", "description", "field", "filters"}.
+    if isinstance(data.get("shelves"), list):
+        for shelf in data["shelves"]:
+            if not isinstance(shelf, dict):
+                continue
+
+            name, field, filters = shelf.get("name"), shelf.get("field"), shelf.get("filters", [])
+            if not isinstance(name, str) or name.strip() == "" or field not in PORT_TREND_FIELDS:
+                continue
+
+            if not isinstance(filters, list) or not all(isinstance(value, str) and value for value in filters):
+                continue
+
+            shelf_id = shelf.get("id")
+            description = shelf.get("description")
+            result["shelves"].append({
+                "id": shelf_id if isinstance(shelf_id, str) else name,
+                "name": name,
+                "description": description if isinstance(description, str) else "",
+                "field": field,
+                "filters": list(filters),
+                })
+
+    try:
+        result["as_of"] = datetime.date.fromisoformat(data.get("as_of"))
+    except (TypeError, ValueError):
+        pass
+
+    if isinstance(data.get("ports"), dict):
+        for name, entry in data["ports"].items():
+            if not _is_port_name(name) or not isinstance(entry, dict):
+                continue
+
+            fields = {
+                field: entry[field]
+                for field in PORT_TREND_FIELDS
+                if isinstance(entry.get(field), (int, float)) and not isinstance(entry[field], bool)
+                    and entry[field] == entry[field]}  ## not NaN
+
+            if fields:
+                result["ports"][name_cleaner(name)] = fields
+
+    return result
+
+
 class InfoMixin:
     """
     HarbourMaster methods: Port info files from PortMaster-Info: ports_info.json, porters.json, stats, featured ports data.
@@ -113,6 +171,31 @@ class InfoMixin:
             return 0
 
         return downloads
+
+    def port_trends(self):
+        """port_trends.json, cleaned: see clean_port_trends()."""
+        if self._PORTS_TRENDS is None:
+            data = None
+            trends_file = self.cfg_dir / "port_trends.json"
+            if trends_file.is_file():
+                with trends_file.open('r') as fh:
+                    data = json_safe_load(fh)
+
+            self._PORTS_TRENDS = clean_port_trends(data)
+
+        return self._PORTS_TRENDS
+
+    def port_trends_fresh(self, max_age_days):
+        """True if port_trends.json is there and its figures are at most max_age_days old."""
+        as_of = self.port_trends()["as_of"]
+        if as_of is None:
+            return False
+
+        return (datetime.date.today() - as_of).days <= max_age_days
+
+    def port_trend(self, port_name, field, default=0):
+        """One of a port's port_trends.json numbers (PORT_TREND_FIELDS)."""
+        return self.port_trends()["ports"].get(name_cleaner(port_name), {}).get(field, default)
 
     def porters(self):
         if self._PORTERS is None:
@@ -205,6 +288,10 @@ class InfoMixin:
                 "port_stats.json",
                 '{"ports": {}, "total_downloads": 0}',
                 _("Fetching latest port stats.")),
+            (
+                "port_trends.json",
+                '{}',
+                _("Fetching latest port trends.")),
             (
                 "featured_ports.json",
                 '[]',

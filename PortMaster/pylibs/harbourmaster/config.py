@@ -333,6 +333,8 @@ HM_SORT_ORDER = [
     "recently_added",
     "recently_updated",
     "total_downloads",
+    "trending",
+    "downloads_month",
     ]
 
 

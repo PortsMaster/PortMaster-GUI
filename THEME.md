@@ -318,7 +318,7 @@ German and the other European languages have longer words than English: leave ro
 | Key | Default | |
 |---|---|---|
 | `image` | | a file, a `#resources` name, a `{tag}` (the port's screenshot), or `qr:` and text |
-| `image-mode` | `fit` | `fit` (whole image, its shape kept), `fit-horizontal`, `fit-vertical`, `stretch` (fills the region), `repeat` (tiles it) |
+| `image-mode` | `fit` | `fit` (whole image, its shape kept), `fit-horizontal`, `fit-vertical`, `stretch` (fills the region), `repeat` (tiles it), `cover` (fills the region, its shape kept, the rest cut off; `image-align` picks the part kept, `midtop` keeps the top) |
 | `image-align` | `center` | where a fitted image sits: the `align` values |
 | `image-size` | | `[ width, height ]` in pixels |
 | `image-mod` | | a color that tints it |
@@ -461,6 +461,13 @@ A pointer is an image drawn beside the selected row:
 | `roundness` | 0 | rounds the tiles (and the images' corners, when the tile has a fill) |
 
 Left and right move one tile, up and down one row, L1 and R1 one page. Keep a grid to about 30 tiles on screen at once: each tile's screenshot is loaded from the SD card. To offer a list and a grid in one theme, see [Layouts](#layouts-a-list-or-a-grid).
+
+`"list-direction": "horizontal"` makes a single row of tiles that scrolls sideways, a shelf (the Discover screen's `shelf_list`). Its tiles are the region's height, with 4:3 pictures (`item-size` sets their width instead, and `list-columns` above 1 fits that many across), as many as fit across; left and right move along it, and up and down are left to the screen. While more follow, a row of pictures ends with about half of the next tile, cut off at the region's edge, so it's plain the row goes on. `"list-labels": false` leaves the names off the tiles, for pictures only.
+
+| Key | Default | |
+|---|---|---|
+| `list-direction` | `vertical` | `horizontal`: one row of tiles, scrolling sideways |
+| `list-labels` | `true` | `false`: tiles without their names |
 
 ## The button bar and special words
 
@@ -778,6 +785,12 @@ Sorting and filters, with `_CHECKED` and `_UNCHECKED` for each. The ports list s
 
 Featured Ports: the lists of ports (`option_list`, with `{featured_ports.name}`, `{featured_ports.description}` and `{featured_ports.image}`), then a list's ports, like the ports list.
 
+### discover
+
+![discover](docs/theme/screens/discover.png)
+
+Discover: ports to try, on shelves (Trending, New & Popular, Top This Month, one per genre …) from PortMaster's download charts. A theme with a `discover` section gets **Discover** on the main menu instead of Featured Ports; a theme without it keeps Featured Ports, so older themes are unchanged. Its list, `shelf_list` (required), is the shelf in use: give it `"list-direction": "horizontal"`. Left and right move along it, up and down to the shelf above or below, Y between all ports, Ready to Run only and Files Required only, A shows the port. The selected port is in the usual `{port_info.*}` tags, so the screen can show it large: the default theme has `{port_info.image}` across the top with `"image-mode": "cover"` and two fades over it (`fade_side.png`, `fade_bottom.png`, `stretch` with `"image-mod": "background"`), the screenshot again as it is on the right, and its title and description on the left with a `font-shadow` in each scheme's `text_shadow` colour, so they read over any picture. `next_shelf_list`, if there is one, shows the next shelf's tiles below (it takes no buttons), under `{discover.next_shelf}`. `mode_list`, if there is one, shows All Ports, Ready to Run and Files Required as a row, the one in use selected (Y changes it; it takes no buttons either): `"list-direction": "horizontal"` with `"list-columns": 3` and a `select-fill` makes them chips.
+
 ### themes_list
 
 ![themes_list](docs/theme/screens/themes.png)
@@ -828,7 +841,7 @@ Every key a region can have. Types: *color* ([Colors](#colors)), *area* ([Areas]
 | `progress-fill` | color | | a progress bar's done part |
 | **Image** | | | |
 | `image` | file | | the image: a file, `#resources` name, `{tag}` or `qr:` text |
-| `image-mode` | text | `fit` | `fit`, `fit-horizontal`, `fit-vertical`, `stretch`, `repeat` |
+| `image-mode` | text | `fit` | `fit`, `fit-horizontal`, `fit-vertical`, `stretch`, `repeat`, `cover` |
 | `image-align` | align | `center` | where a fitted image sits |
 | `image-size` | `[ w, h ]` | | its size in pixels |
 | `image-mod` | color | | tints it |
@@ -843,6 +856,8 @@ Every key a region can have. Types: *color* ([Colors](#colors)), *area* ([Areas]
 | `font-scale` | number or `"auto"` | 1.0 | multiplies the size |
 | `font-color` | color | white | |
 | `font-outline` | `[ color, n ]` | | an outline round the letters |
+| `font-shadow` | colour | | a halo round the letters (its alpha sets how strong), so text reads over a picture |
+| `font-shadow-size` | number | 1 | how far the halo reaches, in pixels |
 | `align` | align | `topleft` | |
 | `text-wrap` | true/false | false | break into lines |
 | `text-clip` | true/false | true | cut off what doesn't fit (`false`: draw it smaller) |
@@ -862,6 +877,8 @@ Every key a region can have. Types: *color* ([Colors](#colors)), *area* ([Areas]
 | `item-spacer` | number | 0 | pixels between rows or tiles |
 | `item-padding` | number | 4 | pixels inside a tile |
 | `list-columns` | number | 1 | above 1: a grid |
+| `list-direction` | text | `vertical` | `horizontal`: one row of tiles that scrolls sideways |
+| `list-labels` | true/false | `true` | `false`: grid tiles without their names |
 | `select-color`, `select-fill` | color | | the selected row |
 | `alt-fill` | color | | every other row; unselected tiles |
 | `no-select-color`, `no-select-fill` | color | | rows that can't be selected |
@@ -932,6 +949,13 @@ Every tag PortMaster fills in. Sizes are text like "151.55 MB".
 | `port_links.name`, `port_links.url`, `port_links.kind`, `port_links.count` | the selected link, and how many |
 | **Featured ports** | |
 | `featured_ports.name`, `featured_ports.description`, `featured_ports.image` | the selected list |
+| **Discover** | |
+| `discover.shelf`, `discover.shelf_description` | the shelf in use |
+| `discover.next_shelf` | the name of the shelf below it (empty on the last) |
+| `discover.position` | the selected port's place on the shelf ("3 / 20") |
+| `discover.mode` | All Ports, Ready to Run or Files Required (Y) |
+| `discover.downloads` | "1,234 downloads this week", when there are any |
+| `discover.rtr`, `discover.files` | `Y` when the selected port is Ready to Run, or needs game files (one or the other), for a badge |
 | **Themes** | |
 | `theme_info.name`, `theme_info.creator`, `theme_info.description` | the selected theme |
 | `theme_info.image`, `theme_info.status` | its screenshot, and installed or not |

@@ -130,11 +130,25 @@ def port_sort_download_count(port_info):
     return port_info.get('source', {}).get('downloads', 0)
 
 
+def port_sort_trending(port_info):
+    ## port_trends.json's score; ports without one (too few downloads, too new) after every port with one.
+    trend = port_info.get('source', {}).get('trend', None)
+    if isinstance(trend, (int, float)) and not isinstance(trend, bool):
+        return (1, trend)
+    return (0, 0)
+
+
+def port_sort_downloads_month(port_info):
+    return port_info.get('source', {}).get('downloads_month', 0)
+
+
 PORT_SORT_FUNCS = {
     'alphabetical':     port_sort_alphabetical,
     'recently_added':   port_sort_date_added,
     'recently_updated': port_sort_date_updated,
     'total_downloads':  port_sort_download_count,
+    'trending':         port_sort_trending,
+    'downloads_month':  port_sort_downloads_month,
     }
 
 

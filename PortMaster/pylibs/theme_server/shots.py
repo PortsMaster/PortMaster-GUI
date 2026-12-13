@@ -220,6 +220,12 @@ def shot_featured_list(gui):
     gui.push_scene('port-list', FeaturedPortsScene(gui, item))
 
 
+def shot_discover(gui):
+    from pugwash.scenes.discover import DiscoverScene
+    _root(gui, pug_scenes.MainMenuScene(gui))
+    gui.push_scene('discover', DiscoverScene(gui))
+
+
 def shot_options(gui):
     _root(gui, pug_scenes.MainMenuScene(gui))
     gui.push_scene('option', pug_scenes.OptionScene(gui))

@@ -19,39 +19,158 @@
     "pylibs/harbourmaster/captain.py:132"
   ],
   "Loading...": [
-    "pylibs/harbourmaster/harbour.py:126"
+    "pylibs/harbourmaster/harbour.py:127"
   ],
   "Loading Sources.": [
-    "pylibs/harbourmaster/harbour.py:207"
+    "pylibs/harbourmaster/harbour.py:208"
+  ],
+  "Trending": [
+    "pylibs/harbourmaster/hm_featured.py:43",
+    "pylibs/pugwash/scenes/filters.py:47"
+  ],
+  "Top trending ports in the last 7 days.": [
+    "pylibs/harbourmaster/hm_featured.py:43"
+  ],
+  "New & Popular": [
+    "pylibs/harbourmaster/hm_featured.py:44"
+  ],
+  "The most downloaded new ports.": [
+    "pylibs/harbourmaster/hm_featured.py:44"
+  ],
+  "Popular This Week": [
+    "pylibs/harbourmaster/hm_featured.py:45"
+  ],
+  "The most downloaded ports in the last 7 days.": [
+    "pylibs/harbourmaster/hm_featured.py:45"
+  ],
+  "Top This Month": [
+    "pylibs/harbourmaster/hm_featured.py:46"
+  ],
+  "The most downloaded ports in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:46"
+  ],
+  "Top Ready to Run": [
+    "pylibs/harbourmaster/hm_featured.py:47"
+  ],
+  "Popular ports that need no game files.": [
+    "pylibs/harbourmaster/hm_featured.py:47"
+  ],
+  "All-Time Top": [
+    "pylibs/harbourmaster/hm_featured.py:48"
+  ],
+  "The most downloaded ports ever.": [
+    "pylibs/harbourmaster/hm_featured.py:48"
+  ],
+  "Recently Added": [
+    "pylibs/harbourmaster/hm_featured.py:49",
+    "pylibs/pugwash/scenes/filters.py:44"
+  ],
+  "The newest ports.": [
+    "pylibs/harbourmaster/hm_featured.py:49"
+  ],
+  "Recently Updated": [
+    "pylibs/harbourmaster/hm_featured.py:50",
+    "pylibs/pugwash/scenes/filters.py:45"
+  ],
+  "Ports with a new version.": [
+    "pylibs/harbourmaster/hm_featured.py:50"
+  ],
+  "Action": [
+    "pylibs/harbourmaster/hm_featured.py:53",
+    "pylibs/pugwash/scenes/filters.py:51"
+  ],
+  "Adventure": [
+    "pylibs/harbourmaster/hm_featured.py:53",
+    "pylibs/pugwash/scenes/filters.py:52"
+  ],
+  "Arcade": [
+    "pylibs/harbourmaster/hm_featured.py:53",
+    "pylibs/pugwash/scenes/filters.py:53"
+  ],
+  "Casino/Card": [
+    "pylibs/harbourmaster/hm_featured.py:53",
+    "pylibs/pugwash/scenes/filters.py:54"
+  ],
+  "First Person Shooter": [
+    "pylibs/harbourmaster/hm_featured.py:54",
+    "pylibs/pugwash/scenes/filters.py:55"
+  ],
+  "Platformer": [
+    "pylibs/harbourmaster/hm_featured.py:54",
+    "pylibs/pugwash/scenes/filters.py:56"
+  ],
+  "Puzzle": [
+    "pylibs/harbourmaster/hm_featured.py:54",
+    "pylibs/pugwash/scenes/filters.py:57"
+  ],
+  "Racing": [
+    "pylibs/harbourmaster/hm_featured.py:54",
+    "pylibs/pugwash/scenes/filters.py:58"
+  ],
+  "Rhythm": [
+    "pylibs/harbourmaster/hm_featured.py:55",
+    "pylibs/pugwash/scenes/filters.py:59"
+  ],
+  "Role Playing Game": [
+    "pylibs/harbourmaster/hm_featured.py:55",
+    "pylibs/pugwash/scenes/filters.py:60"
+  ],
+  "Simulation": [
+    "pylibs/harbourmaster/hm_featured.py:55",
+    "pylibs/pugwash/scenes/filters.py:61"
+  ],
+  "Sports": [
+    "pylibs/harbourmaster/hm_featured.py:55",
+    "pylibs/pugwash/scenes/filters.py:62"
+  ],
+  "Strategy": [
+    "pylibs/harbourmaster/hm_featured.py:56",
+    "pylibs/pugwash/scenes/filters.py:63"
+  ],
+  "Visual Novel": [
+    "pylibs/harbourmaster/hm_featured.py:56",
+    "pylibs/pugwash/scenes/filters.py:64"
+  ],
+  "The most downloaded {genre} ports.": [
+    "pylibs/harbourmaster/hm_featured.py:64"
+  ],
+  "Genres": [
+    "pylibs/harbourmaster/hm_featured.py:102"
+  ],
+  "The most downloaded ports in each genre.": [
+    "pylibs/harbourmaster/hm_featured.py:103"
   ],
   "Download validation failed.": [
-    "pylibs/harbourmaster/hm_info.py:146",
-    "pylibs/harbourmaster/hm_info.py:168",
+    "pylibs/harbourmaster/hm_info.py:229",
+    "pylibs/harbourmaster/hm_info.py:251",
     "pylibs/harbourmaster/util/net.py:148"
   ],
   "Unable to download file.": [
-    "pylibs/harbourmaster/hm_info.py:163"
+    "pylibs/harbourmaster/hm_info.py:246"
   ],
   "Loading Info.": [
-    "pylibs/harbourmaster/hm_info.py:178"
+    "pylibs/harbourmaster/hm_info.py:261"
   ],
   "Fetching latest ports info data.": [
-    "pylibs/harbourmaster/hm_info.py:199"
+    "pylibs/harbourmaster/hm_info.py:282"
   ],
   "Fetching latest porters info.": [
-    "pylibs/harbourmaster/hm_info.py:203"
+    "pylibs/harbourmaster/hm_info.py:286"
   ],
   "Fetching latest port stats.": [
-    "pylibs/harbourmaster/hm_info.py:207"
+    "pylibs/harbourmaster/hm_info.py:290"
+  ],
+  "Fetching latest port trends.": [
+    "pylibs/harbourmaster/hm_info.py:294"
   ],
   "Fetching latest featured ports.": [
-    "pylibs/harbourmaster/hm_info.py:211"
+    "pylibs/harbourmaster/hm_info.py:298"
   ],
   "Fetching latest featured port images zip.": [
-    "pylibs/harbourmaster/hm_info.py:215"
+    "pylibs/harbourmaster/hm_info.py:302"
   ],
   "Fetching featured port image {file_name}": [
-    "pylibs/harbourmaster/hm_info.py:360"
+    "pylibs/harbourmaster/hm_info.py:447"
   ],
   "Installing Theme {download_name}.": [
     "pylibs/harbourmaster/hm_install.py:57"
@@ -154,13 +273,13 @@
   "Not Installed": [
     "pylibs/harbourmaster/hm_runtimes.py:127",
     "pylibs/pugwash/app_ports.py:193",
-    "pylibs/pugwash/scenes/filters.py:69",
+    "pylibs/pugwash/scenes/filters.py:71",
     "pylibs/pugwash/scenes/runtimes.py:93"
   ],
   "Update Available": [
     "pylibs/harbourmaster/hm_runtimes.py:128",
     "pylibs/pugwash/app_ports.py:192",
-    "pylibs/pugwash/scenes/filters.py:70"
+    "pylibs/pugwash/scenes/filters.py:72"
   ],
   "Verified": [
     "pylibs/harbourmaster/hm_runtimes.py:129"
@@ -309,8 +428,9 @@
   ],
   "Ready to Run": [
     "pylibs/pugwash/app_ports.py:149",
-    "pylibs/pugwash/scenes/filters.py:66",
-    "pylibs/pugwash/scenes/main_menu.py:96"
+    "pylibs/pugwash/scenes/discover.py:16",
+    "pylibs/pugwash/scenes/filters.py:68",
+    "pylibs/pugwash/scenes/main_menu.py:107"
   ],
   "Requires Files": [
     "pylibs/pugwash/app_ports.py:149"
@@ -425,20 +545,24 @@
   "Are you sure you want to cancel?": [
     "pylibs/pugwash/scenes/dialogs.py:52"
   ],
-  "Featured Ports": [
-    "pylibs/pugwash/scenes/featured.py:17",
-    "pylibs/pugwash/scenes/featured.py:19",
-    "pylibs/pugwash/scenes/main_menu.py:30"
+  "All Ports": [
+    "pylibs/pugwash/scenes/discover.py:15",
+    "pylibs/pugwash/scenes/main_menu.py:45",
+    "pylibs/pugwash/scenes/main_menu.py:106"
   ],
-  "Select": [
-    "pylibs/pugwash/scenes/featured.py:30",
-    "pylibs/pugwash/scenes/keyboard.py:33",
-    "pylibs/pugwash/scenes/keyboard.py:41",
-    "pylibs/pugwash/scenes/language.py:30",
-    "pylibs/pugwash/scenes/themes.py:46",
-    "pylibs/pugwash/scenes/themes.py:159"
+  "Files Required": [
+    "pylibs/pugwash/scenes/discover.py:17",
+    "pylibs/pugwash/scenes/filters.py:69"
+  ],
+  "Discover": [
+    "pylibs/pugwash/scenes/discover.py:29",
+    "pylibs/pugwash/scenes/main_menu.py:34"
+  ],
+  "Details": [
+    "pylibs/pugwash/scenes/discover.py:74"
   ],
   "Back": [
+    "pylibs/pugwash/scenes/discover.py:74",
     "pylibs/pugwash/scenes/featured.py:30",
     "pylibs/pugwash/scenes/language.py:29",
     "pylibs/pugwash/scenes/language.py:30",
@@ -458,8 +582,40 @@
     "pylibs/pugwash/scenes/themes.py:158",
     "pylibs/pugwash/scenes/themes.py:159"
   ],
+  "Filter": [
+    "pylibs/pugwash/scenes/discover.py:74"
+  ],
+  "NO PORTS": [
+    "pylibs/pugwash/scenes/discover.py:90",
+    "pylibs/pugwash/scenes/ports.py:34",
+    "pylibs/pugwash/scenes/ports.py:65"
+  ],
+  "Nothing to show": [
+    "pylibs/pugwash/scenes/discover.py:96"
+  ],
+  "Download ports first.": [
+    "pylibs/pugwash/scenes/discover.py:97",
+    "pylibs/pugwash/scenes/ports.py:40",
+    "pylibs/pugwash/scenes/ports.py:75"
+  ],
+  "{downloads} downloads this week": [
+    "pylibs/pugwash/scenes/discover.py:158"
+  ],
+  "Featured Ports": [
+    "pylibs/pugwash/scenes/featured.py:17",
+    "pylibs/pugwash/scenes/featured.py:19",
+    "pylibs/pugwash/scenes/main_menu.py:41"
+  ],
+  "Select": [
+    "pylibs/pugwash/scenes/featured.py:30",
+    "pylibs/pugwash/scenes/keyboard.py:33",
+    "pylibs/pugwash/scenes/keyboard.py:41",
+    "pylibs/pugwash/scenes/language.py:30",
+    "pylibs/pugwash/scenes/themes.py:46",
+    "pylibs/pugwash/scenes/themes.py:159"
+  ],
   "No featured ports found, internet connection is required.": [
-    "pylibs/pugwash/scenes/featured.py:47"
+    "pylibs/pugwash/scenes/featured.py:51"
   ],
   "Filters Scene": [
     "pylibs/pugwash/scenes/filters.py:14"
@@ -467,125 +623,77 @@
   "Alphabetical": [
     "pylibs/pugwash/scenes/filters.py:43"
   ],
-  "Recently Added": [
-    "pylibs/pugwash/scenes/filters.py:44"
-  ],
-  "Recently Updated": [
-    "pylibs/pugwash/scenes/filters.py:45"
-  ],
   "Total Downloads": [
     "pylibs/pugwash/scenes/filters.py:46"
   ],
-  "Action": [
-    "pylibs/pugwash/scenes/filters.py:49"
-  ],
-  "Adventure": [
-    "pylibs/pugwash/scenes/filters.py:50"
-  ],
-  "Arcade": [
-    "pylibs/pugwash/scenes/filters.py:51"
-  ],
-  "Casino/Card": [
-    "pylibs/pugwash/scenes/filters.py:52"
-  ],
-  "First Person Shooter": [
-    "pylibs/pugwash/scenes/filters.py:53"
-  ],
-  "Platformer": [
-    "pylibs/pugwash/scenes/filters.py:54"
-  ],
-  "Puzzle": [
-    "pylibs/pugwash/scenes/filters.py:55"
-  ],
-  "Racing": [
-    "pylibs/pugwash/scenes/filters.py:56"
-  ],
-  "Rhythm": [
-    "pylibs/pugwash/scenes/filters.py:57"
-  ],
-  "Role Playing Game": [
-    "pylibs/pugwash/scenes/filters.py:58"
-  ],
-  "Simulation": [
-    "pylibs/pugwash/scenes/filters.py:59"
-  ],
-  "Sports": [
-    "pylibs/pugwash/scenes/filters.py:60"
-  ],
-  "Strategy": [
-    "pylibs/pugwash/scenes/filters.py:61"
-  ],
-  "Visual Novel": [
-    "pylibs/pugwash/scenes/filters.py:62"
+  "Downloads This Month": [
+    "pylibs/pugwash/scenes/filters.py:48"
   ],
   "Other": [
-    "pylibs/pugwash/scenes/filters.py:63"
-  ],
-  "Files Required": [
-    "pylibs/pugwash/scenes/filters.py:67"
+    "pylibs/pugwash/scenes/filters.py:65"
   ],
   "Experimental": [
-    "pylibs/pugwash/scenes/filters.py:68"
+    "pylibs/pugwash/scenes/filters.py:70"
   ],
   "Broken Ports": [
-    "pylibs/pugwash/scenes/filters.py:71"
+    "pylibs/pugwash/scenes/filters.py:73"
   ],
   "Free game, all files included.": [
-    "pylibs/pugwash/scenes/filters.py:74"
-  ],
-  "Demo files included.": [
-    "pylibs/pugwash/scenes/filters.py:75"
-  ],
-  "Free external assets needed.": [
     "pylibs/pugwash/scenes/filters.py:76"
   ],
-  "Paid external assets needed.": [
+  "Demo files included.": [
     "pylibs/pugwash/scenes/filters.py:77"
   ],
+  "Free external assets needed.": [
+    "pylibs/pugwash/scenes/filters.py:78"
+  ],
+  "Paid external assets needed.": [
+    "pylibs/pugwash/scenes/filters.py:79"
+  ],
   "{runtime_name} Runtime": [
-    "pylibs/pugwash/scenes/filters.py:80",
-    "pylibs/pugwash/scenes/filters.py:81",
     "pylibs/pugwash/scenes/filters.py:82",
     "pylibs/pugwash/scenes/filters.py:83",
     "pylibs/pugwash/scenes/filters.py:84",
     "pylibs/pugwash/scenes/filters.py:85",
-    "pylibs/pugwash/scenes/filters.py:86"
+    "pylibs/pugwash/scenes/filters.py:86",
+    "pylibs/pugwash/scenes/filters.py:87",
+    "pylibs/pugwash/scenes/filters.py:88"
   ],
   "ARM 32bit": [
-    "pylibs/pugwash/scenes/filters.py:89"
-  ],
-  "ARM 64bit": [
-    "pylibs/pugwash/scenes/filters.py:90"
-  ],
-  "x86 64bit": [
     "pylibs/pugwash/scenes/filters.py:91"
   ],
-  "Ascending": [
-    "pylibs/pugwash/scenes/filters.py:128"
+  "ARM 64bit": [
+    "pylibs/pugwash/scenes/filters.py:92"
   ],
-  "Descending": [
+  "x86 64bit": [
+    "pylibs/pugwash/scenes/filters.py:93"
+  ],
+  "Ascending": [
     "pylibs/pugwash/scenes/filters.py:130"
   ],
+  "Descending": [
+    "pylibs/pugwash/scenes/filters.py:132"
+  ],
   "Sort:": [
-    "pylibs/pugwash/scenes/filters.py:138"
+    "pylibs/pugwash/scenes/filters.py:140"
   ],
   "Clear Filters": [
-    "pylibs/pugwash/scenes/filters.py:153"
+    "pylibs/pugwash/scenes/filters.py:155"
   ],
   "Genres:": [
-    "pylibs/pugwash/scenes/filters.py:177"
+    "pylibs/pugwash/scenes/filters.py:179"
   ],
   "Attributes:": [
-    "pylibs/pugwash/scenes/filters.py:207"
+    "pylibs/pugwash/scenes/filters.py:209"
   ],
   "Architecture:": [
-    "pylibs/pugwash/scenes/filters.py:236"
+    "pylibs/pugwash/scenes/filters.py:238"
   ],
   "Availability:": [
-    "pylibs/pugwash/scenes/filters.py:265"
+    "pylibs/pugwash/scenes/filters.py:267"
   ],
   "Porters:": [
-    "pylibs/pugwash/scenes/filters.py:294"
+    "pylibs/pugwash/scenes/filters.py:296"
   ],
   "Delete": [
     "pylibs/pugwash/scenes/keyboard.py:33",
@@ -601,7 +709,7 @@
   "Enter": [
     "pylibs/pugwash/scenes/keyboard.py:33",
     "pylibs/pugwash/scenes/keyboard.py:41",
-    "pylibs/pugwash/scenes/main_menu.py:55",
+    "pylibs/pugwash/scenes/main_menu.py:66",
     "pylibs/pugwash/scenes/options.py:170"
   ],
   "Lower Case": [
@@ -614,54 +722,54 @@
     "pylibs/pugwash/scenes/language.py:23"
   ],
   "Main Menu": [
-    "pylibs/pugwash/scenes/main_menu.py:17",
+    "pylibs/pugwash/scenes/main_menu.py:19",
     "pylibs/pugwash/scenes/startup.py:118"
   ],
-  "Hand curated lists of ports": [
-    "pylibs/pugwash/scenes/main_menu.py:31"
+  "Trending, new and popular ports to try": [
+    "pylibs/pugwash/scenes/main_menu.py:35",
+    "pylibs/pugwash/scenes/main_menu.py:42"
   ],
-  "All Ports": [
-    "pylibs/pugwash/scenes/main_menu.py:34",
-    "pylibs/pugwash/scenes/main_menu.py:95"
+  "Hand curated lists of ports": [
+    "pylibs/pugwash/scenes/main_menu.py:42"
   ],
   "List all ports available on PortMaster.": [
-    "pylibs/pugwash/scenes/main_menu.py:35"
+    "pylibs/pugwash/scenes/main_menu.py:46"
   ],
   "Ready to Run Ports": [
-    "pylibs/pugwash/scenes/main_menu.py:38"
-  ],
-  "List all ports that are ready to play!": [
-    "pylibs/pugwash/scenes/main_menu.py:39"
-  ],
-  "Manage Ports": [
-    "pylibs/pugwash/scenes/main_menu.py:42",
-    "pylibs/pugwash/scenes/main_menu.py:97"
-  ],
-  "Update / Uninstall Ports": [
-    "pylibs/pugwash/scenes/main_menu.py:43"
-  ],
-  "Options": [
-    "pylibs/pugwash/scenes/main_menu.py:48"
-  ],
-  "PortMaster Options": [
     "pylibs/pugwash/scenes/main_menu.py:49"
   ],
+  "List all ports that are ready to play!": [
+    "pylibs/pugwash/scenes/main_menu.py:50"
+  ],
+  "Manage Ports": [
+    "pylibs/pugwash/scenes/main_menu.py:53",
+    "pylibs/pugwash/scenes/main_menu.py:108"
+  ],
+  "Update / Uninstall Ports": [
+    "pylibs/pugwash/scenes/main_menu.py:54"
+  ],
+  "Options": [
+    "pylibs/pugwash/scenes/main_menu.py:59"
+  ],
+  "PortMaster Options": [
+    "pylibs/pugwash/scenes/main_menu.py:60"
+  ],
   "Exit": [
-    "pylibs/pugwash/scenes/main_menu.py:52"
+    "pylibs/pugwash/scenes/main_menu.py:63"
   ],
   "Quit PortMaster": [
-    "pylibs/pugwash/scenes/main_menu.py:53"
+    "pylibs/pugwash/scenes/main_menu.py:64"
   ],
   "Quit": [
-    "pylibs/pugwash/scenes/main_menu.py:55",
+    "pylibs/pugwash/scenes/main_menu.py:66",
     "pylibs/pugwash/scenes/startup.py:183",
     "pylibs/pugwash/scenes/startup.py:271"
   ],
   "Secret Mode {secret_mode}": [
-    "pylibs/pugwash/scenes/main_menu.py:75"
+    "pylibs/pugwash/scenes/main_menu.py:86"
   ],
   "Enabled": [
-    "pylibs/pugwash/scenes/main_menu.py:76",
+    "pylibs/pugwash/scenes/main_menu.py:87",
     "pylibs/pugwash/scenes/options.py:61",
     "pylibs/pugwash/scenes/options.py:65",
     "pylibs/pugwash/scenes/options.py:105",
@@ -676,7 +784,7 @@
     "pylibs/pugwash/scenes/options.py:335"
   ],
   "Disabled": [
-    "pylibs/pugwash/scenes/main_menu.py:76",
+    "pylibs/pugwash/scenes/main_menu.py:87",
     "pylibs/pugwash/scenes/options.py:61",
     "pylibs/pugwash/scenes/options.py:65",
     "pylibs/pugwash/scenes/options.py:105",
@@ -691,7 +799,7 @@
     "pylibs/pugwash/scenes/options.py:335"
   ],
   "Are you sure you want to exit PortMaster?": [
-    "pylibs/pugwash/scenes/main_menu.py:124",
+    "pylibs/pugwash/scenes/main_menu.py:139",
     "pylibs/pugwash/scenes/startup.py:220",
     "pylibs/pugwash/scenes/startup.py:301"
   ],
@@ -973,17 +1081,9 @@
   "No links for this port.": [
     "pylibs/pugwash/scenes/port_links.py:46"
   ],
-  "NO PORTS": [
-    "pylibs/pugwash/scenes/ports.py:34",
-    "pylibs/pugwash/scenes/ports.py:65"
-  ],
   "** NO PORTS FOUND **": [
     "pylibs/pugwash/scenes/ports.py:38",
     "pylibs/pugwash/scenes/ports.py:72"
-  ],
-  "Download ports first.": [
-    "pylibs/pugwash/scenes/ports.py:40",
-    "pylibs/pugwash/scenes/ports.py:75"
   ],
   "Try removing some filters.": [
     "pylibs/pugwash/scenes/ports.py:77"
