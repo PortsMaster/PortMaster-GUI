@@ -13,7 +13,8 @@ fi
 #   4: pm_message / pm_show_error take portmsg options (--title, --timeout, ...),
 #      pm_message_close
 #   5: PM_LIBRARY_PATH, PortMaster's libs.<arch> (also at the end of LD_LIBRARY_PATH)
-export PM_FUNCS_VERSION=5
+#   6: PM_RETROARCH / PM_RETROARCH_CONFIG (the CFW's RetroArch and its config), pm_retroarch
+export PM_FUNCS_VERSION=6
 
 export PM_SCRIPTNAME="$(basename "${PM_SCRIPTNAME:-$0}")"
 export PM_PORTNAME="${PM_PORTNAME:-${PM_SCRIPTNAME%.sh}}"
@@ -25,6 +26,54 @@ export PM_CAN_MOUNT="${PM_CAN_MOUNT:-Y}"
 if [[ "$CFW_NAME" == "muOS" ]]; then
     export LD_LIBRARY_PATH="/opt/muos/extra/lib:$LD_LIBRARY_PATH"
 fi
+
+# The CFW's RetroArch, for ports that run a libretro core:
+#   PM_RETROARCH          the retroarch binary
+#   PM_RETROARCH_CONFIG   the config file to give it (--config), or empty for its own default
+# Run it with pm_retroarch (below), eg: pm_retroarch -L "$GAMEDIR/core_libretro.so"
+# A CFW's control.txt can set them before sourcing this file (spruce does); otherwise they come from
+# CFW_NAME, the table RetroArch ports used to carry themselves.
+if [ -z "${PM_RETROARCH:-}" ]; then
+    PM_RETROARCH_CONFIG=""
+    case "$CFW_NAME" in
+        TheRA)
+            PM_RETROARCH="/opt/retroarch/bin/retroarch" ;;
+        RetroOZ)
+            PM_RETROARCH="/opt/retroarch/bin/retroarch"
+            PM_RETROARCH_CONFIG="/home/odroid/.config/retroarch/retroarch.cfg" ;;
+        *ArkOS*)
+            PM_RETROARCH="/usr/local/bin/retroarch" ;;
+        muOS)
+            PM_RETROARCH="/usr/bin/retroarch"
+            for pm_ra_config in /run/muos/storage/info/config/retroarch.cfg /mnt/mmc/MUOS/retroarch/retroarch.cfg; do
+                if [ -f "$pm_ra_config" ]; then
+                    PM_RETROARCH_CONFIG="$pm_ra_config"
+                    break
+                fi
+            done
+            unset pm_ra_config ;;
+        Miyoo)
+            PM_RETROARCH="/mnt/sdcard/RetroArch/retroarch" ;;
+        knulli)
+            PM_RETROARCH="/usr/bin/retroarch"
+            if [ -f /userdata/system/configs/retroarch/retroarchcustom.cfg ]; then
+                PM_RETROARCH_CONFIG="/userdata/system/configs/retroarch/retroarchcustom.cfg"
+            fi ;;
+        *)
+            PM_RETROARCH="/usr/bin/retroarch" ;;
+    esac
+fi
+export PM_RETROARCH
+export PM_RETROARCH_CONFIG="${PM_RETROARCH_CONFIG:-}"
+
+# Runs the CFW's RetroArch with its config (when there is one) and the arguments given.
+pm_retroarch() {
+    if [ -n "$PM_RETROARCH_CONFIG" ]; then
+        "$PM_RETROARCH" --config "$PM_RETROARCH_CONFIG" "$@"
+    else
+        "$PM_RETROARCH" "$@"
+    fi
+}
 
 # Libraries ports often need that some CFWs don't have (eg: libtheora, which the love
 # runtime is built against), in $controlfolder/libs.<arch>. They go after the system's

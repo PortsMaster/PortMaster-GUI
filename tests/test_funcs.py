@@ -56,11 +56,51 @@ def funcs(tmp_path):
 def test_funcs_version(funcs):
     ## 4: pm_message / pm_show_error take portmsg options, pm_message_close.
     ## 5: PM_LIBRARY_PATH.
+    ## 6: PM_RETROARCH / PM_RETROARCH_CONFIG, pm_retroarch.
     output, _ = funcs('echo "version=$PM_FUNCS_VERSION"; type pm_message_close > /dev/null && echo has-close; '
-                      'echo "libs=${PM_LIBRARY_PATH:+set}"')
-    assert "version=5" in output
+                      'echo "libs=${PM_LIBRARY_PATH:+set}"; type pm_retroarch > /dev/null && echo has-retroarch')
+    assert "version=6" in output
     assert "has-close" in output
     assert "libs=set" in output
+    assert "has-retroarch" in output
+
+
+@pytest.mark.parametrize("cfw, binary, config", [
+    ## The table RetroArch ports carried themselves (the config files that are looked for aren't
+    ## on this machine: none).
+    ("TheRA", "/opt/retroarch/bin/retroarch", ""),
+    ("RetroOZ", "/opt/retroarch/bin/retroarch", "/home/odroid/.config/retroarch/retroarch.cfg"),
+    ("ArkOS", "/usr/local/bin/retroarch", ""),
+    ("ArkOS wuMMLe", "/usr/local/bin/retroarch", ""),
+    ("muOS", "/usr/bin/retroarch", ""),
+    ("Miyoo", "/mnt/sdcard/RetroArch/retroarch", ""),
+    ("knulli", "/usr/bin/retroarch", ""),
+    ("ROCKNIX", "/usr/bin/retroarch", ""),
+    ("", "/usr/bin/retroarch", ""),
+    ])
+def test_pm_retroarch_table(funcs, cfw, binary, config):
+    output, _ = funcs('echo "ra=$PM_RETROARCH"; echo "conf=$PM_RETROARCH_CONFIG"', CFW_NAME=cfw)
+    assert f"ra={binary}\n" in output
+    assert f"conf={config}\n" in output
+
+
+def test_pm_retroarch_set_by_the_cfw(funcs):
+    ## A CFW's control.txt sets them before funcs.txt (spruce): kept.
+    output, _ = funcs('echo "ra=$PM_RETROARCH conf=$PM_RETROARCH_CONFIG"',
+                      CFW_NAME="muOS", PM_RETROARCH="/tmp/retroarch", PM_RETROARCH_CONFIG="/x/ra.cfg")
+    assert "ra=/tmp/retroarch conf=/x/ra.cfg" in output
+
+
+@pytest.mark.parametrize("config, expected", [
+    ("", "-L core.so game file"),
+    ("/cfg/retroarch config.cfg", "--config|/cfg/retroarch config.cfg|-L core.so game file"),
+    ])
+def test_pm_retroarch_runs_it(funcs, tmp_path, config, expected):
+    fake = tmp_path / "retroarch"
+    fake.write_text('#!/bin/bash\nIFS="|"; echo "args=$*"\n')
+    fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
+    output, _ = funcs('pm_retroarch -L core.so "game file"', PM_RETROARCH=str(fake), PM_RETROARCH_CONFIG=config)
+    assert "args=" + expected.replace(" game file", "|game file").replace("-L core.so", "-L|core.so") in output
 
 
 @pytest.mark.parametrize("arch, port_32bit, ld_path, expected_libs, expected_ld", [
