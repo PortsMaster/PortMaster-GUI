@@ -505,3 +505,77 @@ def test_image_keep_only_raises():
     assert images.max_images == 40 + ImageManager.MAX_IMAGES // 2
     images.keep(5)
     assert images.max_images == 40 + ImageManager.MAX_IMAGES // 2
+
+
+def test_horizontal_list(gui, tmp_path, monkeypatch):
+    """A shelf: one row of 4:3 tiles the area's height, scrolling sideways; UP/DOWN are left to the scene."""
+    from pugwash import sdl
+    from pugwash.sdl import images
+
+    ## Loaded now, not in the background.
+    monkeypatch.setattr(gui.images, "async_executor", None)
+
+    files = [str(write_png(tmp_path / f"shelf{i:02}.png")) for i in range(20)]
+    region = sdl.Region(gui, {
+        "area": [0, 0, 420, 100], "font": "DejaVuSans.ttf", "list-direction": "horizontal", "list-labels": False,
+        "item-padding": 0, "item-spacer": 4})
+    region.list = [f"Port {i}" for i in range(20)]
+    region.list_image = lambda i: files[i]
+    assert region.grid_mode
+
+    drawn = []
+    real_draw_in = images.Image.draw_in
+    monkeypatch.setattr(images.Image, "draw_in", lambda image, dest, *a, **kw: (drawn.append(tuple(dest)), real_draw_in(image, dest, *a, **kw)))
+    region.draw(region.area)
+    ## 100 high: 4:3 tiles would be 133 wide. With more to come, three tiles (118 wide, 4 between) and
+    ## about half of the fourth, cut off at the region's edge.
+    assert region.page_size == 3 and region.grid_start_row == 0
+    assert len(drawn) == 4
+    x, y, w, h = drawn[-1]
+    assert x + w == 420 and 40 < w < 70
+
+    def press(button):
+        with monkeypatch.context() as patch:
+            patch.setattr(gui.events, "was_pressed", lambda pressed: pressed == button)
+            return region.update()
+
+    for _ in range(4):
+        press('RIGHT')
+    region.draw(region.area)
+    assert region.selected == 4 and region.grid_start_row == 2
+
+    press('DOWN')
+    press('UP')
+    assert region.selected == 4
+
+    press('LEFT')
+    assert region.selected == 3
+
+    ## At the end, nothing more to show.
+    region.selected = 19
+    drawn.clear()
+    region.draw(region.area)
+    assert len(drawn) == 3
+
+
+@pytest.mark.parametrize("align, expected", [
+    (None, (0, 15, 40, 10)),        ## 40x40 image in a 200x50 box: a 40x10 strip, from the middle
+    ("midtop", (0, 0, 40, 10)),
+    ("midbottom", (0, 30, 40, 10)),
+    ])
+def test_image_cover(gui, tmp_path, monkeypatch, align, expected):
+    from pugwash import sdl
+    from pugwash.sdl import images
+
+    ## Loaded now, not in the background.
+    monkeypatch.setattr(gui.images, "async_executor", None)
+    data = {"area": [0, 0, 200, 50], "image": str(write_png(tmp_path / "square.png", 40, 40)), "image-mode": "cover"}
+    if align:
+        data["image-align"] = align
+    region = sdl.Region(gui, data)
+
+    drawn = []
+    monkeypatch.setattr(images.Image, "draw_in", lambda image, dest, *a, **kw: drawn.append(
+        ((image.srcrect.x, image.srcrect.y, image.srcrect.w, image.srcrect.h), tuple(dest))))
+    region.draw(region.area)
+    assert drawn == [(expected, (0, 0, 200, 50))]

@@ -15,7 +15,7 @@ class PortListBaseScene():
 
     def set_port_images(self):
         ## Grid themes draw each port's image; the grid looks them up only for the tiles on screen.
-        if self.tags['ports_list'].list_columns > 1:
+        if self.tags['ports_list'].grid_mode:
             self.tags['ports_list'].list_image = self.port_image
 
     def port_image(self, index):
@@ -100,7 +100,7 @@ class PortListBaseScene():
         self.last_port = self.tags['ports_list'].selected
         self.gui.set_data('ports_list.position', str(self.last_port + 1))
 
-        if self.tags['ports_list'].list_columns == 1:
+        if not self.tags['ports_list'].grid_mode:
             ## Get the neighbours' screenshots decoding before they are scrolled to.
             for offset in range(1, self.LIST_PRELOAD + 1):
                 for index in (self.last_port + offset, self.last_port - offset):

@@ -6,7 +6,8 @@ scale it was drawn at, and each image. Here that becomes a list of problems:
   - clash: content of two regions of the same screen on top of each other (a popup over
     the screen below it is fine: that's another depth, and so is an image laid over another
     region in the very same box, a mask or a frame). The theme's own art (panels, backdrops,
-    logos: a region showing an image file and nothing else) isn't content.
+    logos: a region showing an image file and nothing else) isn't content, and nor is a
+    backdrop picture ("image-mode": "cover" and nothing else, like the Discover screen's).
   - off screen: content past the edge of the screen
   - outside its box: content past the edge of its own region's area
   - scaled text (a warning): text drawn smaller or bigger than its font size, because the
@@ -44,8 +45,11 @@ def is_decoration(region):
     content on purpose, so it can't clash. Screenshots ({port_info.image}) are content."""
     data = region.get('data') or {}
     image = data.get('image')
-    return (isinstance(image, str) and image != "" and "{" not in image
-            and not data.get('text') and not data.get('bar') and not data.get('list'))
+    if data.get('text') or data.get('bar') or data.get('list') or not isinstance(image, str) or image == "":
+        return False
+
+    ## A picture that fills its box as a backdrop ("cover"), with the screen's text over it on purpose.
+    return "{" not in image or data.get('image-mode') == 'cover'
 
 
 def content(region):
