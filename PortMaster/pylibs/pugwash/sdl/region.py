@@ -158,7 +158,7 @@ class Region:
         self.image_mod = self._verify_color('image-mod', optional=True)
         self.imagesize = self._verify_ints('image-size', 2, None, optional=True)
         self.imagemode = self._verify_option('image-mode',
-                ('fit', 'fit-horizontal', 'fit-vertical', 'stretch', 'repeat', None), 'fit')
+                ('fit', 'fit-horizontal', 'fit-vertical', 'stretch', 'repeat', 'cover', None), 'fit')
         self.imagealign = self._verify_option('image-align', Rect.POINTS, None)
         self.patch = self._verify_ints('patch', 4, optional=True)
         ## 9-patch edges (and middle) repeated at their own size instead of stretched: patterns, pixel art.
@@ -197,6 +197,9 @@ class Region:
         self.fontsize *= self._verify_scale('font-scale', 1.0)
         self.font_color = self._verify_color('font-color', (255, 255, 255))
         self.fontoutline = self._verify_outline('font-outline', None, optional=True)
+        ## A halo behind the text, so it reads over a picture: its colour (with alpha) and how far it reaches.
+        self.font_shadow = self._verify_color('font-shadow', optional=True)
+        self.font_shadow_size = self._verify_int('font-shadow-size', 1, minimum=1, maximum=8)
         self._text = self._verify_text('text', optional=True)
         self.textclip = self._verify_bool('text-clip', True, optional=True)
         self.textwrap = self._verify_bool('text-wrap', False, optional=True)
@@ -213,6 +216,10 @@ class Region:
         self.item_padding = self._verify_int('item-padding', 4, optional=True, minimum=0)
 
         self.list_columns = self._verify_int('list-columns', 1, minimum=1, maximum=6)
+        ## "horizontal": one row of tiles that scrolls sideways (a shelf), as many as fit at their height.
+        self.list_direction = self._verify_option('list-direction', ('vertical', 'horizontal'), 'vertical')
+        ## A grid's tiles without their labels (the picture only).
+        self.list_labels = self._verify_bool('list-labels', True)
         self.list_image = None
         self.grid_start_row = 0
 
@@ -407,6 +414,9 @@ class Region:
             elif self.imagemode == 'stretch':
                 image.draw_in(area.tuple())
 
+            elif self.imagemode == 'cover':
+                self._draw_cover(image, area)
+
             elif self.imagemode == 'repeat':
                 pass # TODO
 
@@ -498,11 +508,17 @@ class Region:
 
                 setattr(texture.size, alignment, (x, y))
 
-                with texture.with_color_mod(self.font_color):
+                def draw_text():
                     if self.textclip:
                         texture.draw_in(text_area, clip=True)
                     else:
                         texture.draw_in(text_area, fit=True)
+
+                if self.font_shadow is not None:
+                    self._draw_text_shadow(texture, draw_text)
+
+                with texture.with_color_mod(self.font_color):
+                    draw_text()
 
             else:
                 self.page_size = 1
@@ -519,7 +535,7 @@ class Region:
             #             text_area, outline=self.fontoutline).height + self.linespace
 
         # RENDER GRID
-        elif self.list and self.list_columns > 1:
+        elif self.list and self.grid_mode:
             ## A "pointer-fit": "row" list keeps the side padding it has as a list (a pointer
             ## a row tall wide), so switching to a grid doesn't move its edges.
             if self.pointer is not None and self.pointer_fit == 'row' and self.pointer_attach == 'list':
@@ -681,31 +697,63 @@ class Region:
         Draw the list as a grid of tiles, each tile showing its image from
         list_image above its label. Used internally
         '''
-        columns = self.list_columns
         spacer = self.item_spacer
-        label_h = int(self.texts.line_height(self.font, self.fontsize) * self.lineheight)
-
-        tile_w = max((area.width - spacer * (columns - 1)) // columns, 1)
-        if self.itemsize is not None:
-            tile_h = self.itemsize
-        else:
-            tile_h = tile_w * 3 // 4 + label_h
-
-        rows = max((area.height + spacer) // (tile_h + spacer), 1)
-        total_rows = (len(self.list) + columns - 1) // columns
-
-        self.page_size = rows * columns
+        label_h = int(self.texts.line_height(self.font, self.fontsize) * self.lineheight) if self.list_labels else 0
         self.selected = self.selected % len(self.list)
 
-        # Only scroll once the selection leaves the visible rows.
-        selected_row = self.selected // columns
-        if selected_row < self.grid_start_row:
-            self.grid_start_row = selected_row
-        elif selected_row >= self.grid_start_row + rows:
-            self.grid_start_row = selected_row - rows + 1
+        if self.list_direction == 'horizontal':
+            ## One row: tiles the area's height, 4:3 pictures (or item-size wide, or list-columns of them
+            ## across the area), as many as fit.
+            tile_h = area.height
+            if self.itemsize is not None:
+                tile_w = self.itemsize
+            elif self.list_columns > 1:
+                tile_w = (area.width - spacer * (self.list_columns - 1)) // self.list_columns
+            else:
+                tile_w = (tile_h - label_h - self.item_padding * 2) * 4 // 3 + self.item_padding * 2
+            tile_w = max(tile_w, 1)
+            columns = max((area.width + spacer) // (tile_w + spacer), 1)
+            rows = 1
 
-        self.grid_start_row = max(0, min(self.grid_start_row, total_rows - rows))
-        start = self.grid_start_row * columns
+            ## With more to come, the tiles are made a little narrower or wider so that the row ends with
+            ## about half of the next one (_draw_peek): plainly, the row goes on.
+            if self.list_image is not None and self.itemsize is None and self.list_columns == 1:
+                peek_columns = max(1, int(round((area.width + spacer) / (tile_w + spacer) - self.PEEK)))
+                if len(self.list) > peek_columns:
+                    columns = peek_columns
+                    tile_w = max(1, int((area.width - columns * spacer) / (columns + self.PEEK)))
+
+            # Only scroll once the selection leaves the visible tiles.
+            if self.selected < self.grid_start_row:
+                self.grid_start_row = self.selected
+            elif self.selected >= self.grid_start_row + columns:
+                self.grid_start_row = self.selected - columns + 1
+
+            self.grid_start_row = max(0, min(self.grid_start_row, len(self.list) - columns))
+            start = self.grid_start_row
+
+        else:
+            columns = self.list_columns
+            tile_w = max((area.width - spacer * (columns - 1)) // columns, 1)
+            if self.itemsize is not None:
+                tile_h = self.itemsize
+            else:
+                tile_h = tile_w * 3 // 4 + label_h
+
+            rows = max((area.height + spacer) // (tile_h + spacer), 1)
+            total_rows = (len(self.list) + columns - 1) // columns
+
+            # Only scroll once the selection leaves the visible rows.
+            selected_row = self.selected // columns
+            if selected_row < self.grid_start_row:
+                self.grid_start_row = selected_row
+            elif selected_row >= self.grid_start_row + rows:
+                self.grid_start_row = selected_row - rows + 1
+
+            self.grid_start_row = max(0, min(self.grid_start_row, total_rows - rows))
+            start = self.grid_start_row * columns
+
+        self.page_size = rows * columns
         visible_rows = rows
 
         for i, t in enumerate(self.list[start: start + self.page_size], start):
@@ -736,7 +784,11 @@ class Region:
 
             inner = tile.inflated(-self.item_padding * 2)
             image_area = Rect(inner.x, inner.y, inner.width, inner.height - label_h)
-            label_area = Rect(inner.x, inner.bottom - label_h, inner.width, label_h)
+            if self.list_image is None:
+                ## No pictures: the name in the middle of its tile (a row of chips).
+                label_area = Rect(inner.x, inner.centery - label_h // 2, inner.width, label_h)
+            else:
+                label_area = Rect(inner.x, inner.bottom - label_h, inner.width, label_h)
 
             image = None
             if self.list_image is not None:
@@ -760,6 +812,9 @@ class Region:
 
                     if corners:
                         self.renderer.fill(corners, fill)
+
+            if label_h == 0:
+                continue
 
             if is_selected:
                 color = self.select_color if self.select_color is not None else self.font_color
@@ -793,8 +848,48 @@ class Region:
             with texture.with_color_mod(color):
                 texture.draw_in(label_area, clip=True)
 
+        if self.list_direction == 'horizontal' and self.list_image is not None:
+            self._draw_peek(area, start + columns, area.x + columns * (tile_w + spacer), tile_w, tile_h, label_h)
+
         if self.list_image is not None:
             self._preload_grid(start, visible_rows, columns)
+
+    def _draw_peek(self, area, index, x, tile_w, tile_h, label_h):
+        '''
+        The part of a horizontal list's next tile that fits at the end of the row: its picture, cut off
+        where the region ends (drawn from the part of the image that shows, so nothing is drawn outside
+        the region). Used internally
+        '''
+        if index >= len(self.list):
+            return
+
+        visible_w = min(tile_w, area.right - x)
+        if visible_w < 4:
+            return
+
+        if self.alt_fill is not None:
+            self.renderer.fill([(x, area.y, visible_w, tile_h)], self.alt_fill)
+
+        image = self.images.load(self.list_image(index))
+        if image is None or not image.alive() or image.texture is None:
+            return
+
+        inner = Rect(x, area.y, tile_w, tile_h).inflated(-self.item_padding * 2)
+        image_area = Rect(inner.x, inner.y, inner.width, inner.height - label_h)
+        if image_area.width <= 0 or image_area.height <= 0:
+            return
+
+        dest = Rect.from_sdl(image.srcrect)
+        dest.fit(image_area)
+        shown_w = min(dest.width, area.right - dest.x)
+        if shown_w <= 0 or dest.width <= 0:
+            return
+
+        src = Rect.from_sdl(image.srcrect)
+        part = Image(image.texture, srcrect=(src.x, src.y, max(1, int(src.width * shown_w / dest.width)), src.height),
+                     renderer=self.renderer)
+        part.color_mod = image.color_mod
+        part.draw_in((dest.x, dest.y, shown_w, dest.height))
 
     def _preload_grid(self, start, rows, columns):
         '''
@@ -808,6 +903,58 @@ class Region:
         end = start + rows * columns
         for i in list(range(end, min(end + preload, len(self.list)))) + list(range(max(start - preload, 0), start)):
             self.images.load(self.list_image(i))
+
+    ## How much of the next tile a horizontal list with more to come shows at its end.
+    PEEK = 0.45
+
+    @property
+    def grid_mode(self):
+        '''True when the list is drawn as tiles: list-columns above 1, or a horizontal list.'''
+        return self.list_columns > 1 or self.list_direction == 'horizontal'
+
+    def _draw_text_shadow(self, texture, draw_text):
+        '''
+        "font-shadow": the text drawn in the shadow colour (and its alpha) at small offsets all round, under
+        the text itself, so it stands out from a busy picture behind it. Used internally
+        '''
+        size = self.font_shadow_size
+        home = (texture.size.x, texture.size.y)
+        sdl2.SDL_SetTextureAlphaMod(texture.texture.tx, self.font_shadow[3])
+        try:
+            with texture.with_color_mod(self.font_shadow):
+                for dx, dy in ((-size, 0), (size, 0), (0, -size), (0, size), (size, size)):
+                    texture.size.x, texture.size.y = home[0] + dx, home[1] + dy
+                    draw_text()
+        finally:
+            texture.size.x, texture.size.y = home
+            sdl2.SDL_SetTextureAlphaMod(texture.texture.tx, 255)
+
+    def _draw_cover(self, image, area):
+        '''
+        "image-mode": "cover": the image fills the area, keeping its shape, and what doesn't fit is cut off.
+        image-align picks the part kept (default the middle; "midtop" keeps the top). Used internally
+        '''
+        if not image.alive() or image.texture is None or area.width <= 0 or area.height <= 0:
+            return
+
+        src = Rect.from_sdl(image.srcrect)
+        if src.width <= 0 or src.height <= 0:
+            return
+
+        scale = max(area.width / src.width, area.height / src.height)
+        width = min(src.width, max(1, round(area.width / scale)))
+        height = min(src.height, max(1, round(area.height / scale)))
+
+        align = self.imagealign or 'center'
+        fx = 0.0 if 'left' in align else (1.0 if 'right' in align else 0.5)
+        fy = 0.0 if 'top' in align else (1.0 if 'bottom' in align else 0.5)
+        x = src.x + int((src.width - width) * fx)
+        y = src.y + int((src.height - height) * fy)
+
+        ## The part kept, as an image of its own over the same texture.
+        part = Image(image.texture, srcrect=(x, y, width, height), renderer=self.renderer)
+        part.color_mod = image.color_mod
+        part.draw_in(area.tuple())
 
     def _corner_cuts(self, radius):
         '''
@@ -827,6 +974,12 @@ class Region:
         events = self.gui.events
         columns = self.list_columns
         last = len(self.list) - 1
+
+        if self.list_direction == 'horizontal':
+            ## One row: UP/DOWN are left to the scene (eg: to the next shelf).
+            columns = len(self.list) + 1
+            if any(events.was_pressed(button) for button in ('UP', 'L_UP', 'R_UP', 'DOWN', 'L_DOWN', 'R_DOWN')):
+                return False
 
         if events.was_pressed('LEFT') or events.was_pressed('L_LEFT') or events.was_pressed('R_LEFT'):
             target = self.selected - 1
@@ -1146,7 +1299,7 @@ class Region:
             if options is not None and len(options) != length:
                 options = None
 
-            if self.list_columns > 1:
+            if self.grid_mode:
                 changed = length > 0 and self._update_grid()
 
             elif self.gui.events.was_pressed('L1'):

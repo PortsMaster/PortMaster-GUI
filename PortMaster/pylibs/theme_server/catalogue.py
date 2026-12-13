@@ -16,6 +16,7 @@ SHOTS = (
     ("filters", "Filters"),
     ("featured", "Featured ports"),
     ("featured_list", "Featured ports list"),
+    ("discover", "Discover (shelves of trending and popular ports)"),
     ("options", "Options"),
     ("runtimes", "Runtimes"),
     ("themes", "Themes"),

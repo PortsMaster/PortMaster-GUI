@@ -41,7 +41,7 @@ def test_region_key_options(keys):
     assert keys['align']['options'][:3] == ["topleft", "midtop", "topcenter"] and "bottomright" in keys['align']['options']
     assert keys['pointer-align']['count'] == 2 and keys['pointer-align']['options'] == keys['align']['options']
     assert set(keys['blend-mode']['options']) == {"none", "blend", "add", "mod", "mul"}
-    assert keys['image-mode']['options'] == ["fit", "fit-horizontal", "fit-vertical", "stretch", "repeat"]
+    assert keys['image-mode']['options'] == ["fit", "fit-horizontal", "fit-vertical", "stretch", "repeat", "cover"]
     assert keys['autoscroll']['options'] == ["slide", "marquee"]
 
 

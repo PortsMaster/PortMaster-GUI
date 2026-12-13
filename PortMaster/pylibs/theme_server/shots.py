@@ -188,7 +188,7 @@ def shot_filters(gui):
 
 def _need_featured(gui):
     if not gui.hm.featured_ports(pre_load=True):
-        raise MissingSection("no featured ports downloaded yet, start the server once with the network on")
+        raise MissingSection("no ports downloaded yet, start the server once with the network on")
 
 
 def shot_featured(gui):
@@ -218,6 +218,12 @@ def shot_featured_list(gui):
         raise RuntimeError("no featured ports list in the cache")
 
     gui.push_scene('port-list', FeaturedPortsScene(gui, item))
+
+
+def shot_discover(gui):
+    from pugwash.scenes.discover import DiscoverScene
+    _root(gui, pug_scenes.MainMenuScene(gui))
+    gui.push_scene('discover', DiscoverScene(gui))
 
 
 def shot_options(gui):

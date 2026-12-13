@@ -785,7 +785,7 @@ class PortsMixin:
         if sort_by not in HM_SORT_ORDER:
             sort_by = HM_SORT_ORDER[0]
 
-        sort_by_reverse_order = ('recently_added', 'recently_updated')
+        sort_by_reverse_order = ('recently_added', 'recently_updated', 'trending', 'downloads_month')
         if sort_by in sort_by_reverse_order:
             reverse = not reverse
 
@@ -893,7 +893,7 @@ class PortsMixin:
 
         installed_status = 'installed' in filters
 
-        sort_by_reverse_order = ('recently_added', 'recently_updated', 'total_downloads')
+        sort_by_reverse_order = ('recently_added', 'recently_updated', 'total_downloads', 'trending', 'downloads_month')
         if sort_by in sort_by_reverse_order:
             reverse = not reverse
 
@@ -1012,6 +1012,13 @@ class PortsMixin:
 
         if 'source' in result:
             result['source']['downloads'] = self.port_downloads(port_name)
+            ## For the trending / this month sorts (port_trends.json; missing, they sort last).
+            result['source']['downloads_month'] = self.port_trend(port_name, 'd30')
+            trend = self.port_trend(port_name, 'trend', None)
+            if trend is None:
+                result['source'].pop('trend', None)
+            else:
+                result['source']['trend'] = trend
 
         self._PORT_INFO_CACHE[port_key] = result
         return result

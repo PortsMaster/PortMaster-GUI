@@ -7,6 +7,7 @@
 #   2. ports.json entries from a source
 #   3. port.json inside a port zip being installed
 #   4. ports_info.json, port_stats.json and the scripts' PORTMASTER: signatures
+#      (and port_trends.json, behind Discover and Featured Ports)
 #   5. the GUI's ports list and port info screens
 # then lists, sorts, filters, prints (the CLI) and uninstalls what loaded. Nothing may raise,
 # and every delete, write, rename and mkdir must stay inside the test's tmp dir.
@@ -641,6 +642,47 @@ def test_fuzz_ports_dir(tmp_path, make_hm, hm_dirs, guard):
                 record("ports_dir:uninstall", err, case)
 
             outside_intact(outside)
+
+
+## port_trends.json with the Discover shelves, behind Discover, Featured Ports and the trending sorts.
+TRENDS = {"version": 1, "as_of": "2026-12-13", "ports": {
+    "sprout.zip": {"d7": 10, "d30": 40, "total": 900, "trend": 0.5},
+    "2048plus.zip": {"d7": 50, "d30": 200, "total": 5000, "new": 12.5}},
+    "shelves": [
+        {"id": "trending", "name": "Trending", "description": "Up", "field": "trend"},
+        {"id": "genre-platformer", "name": "Platformers", "description": "", "field": "d30", "filters": ["platformer", "!rtr"]}]}
+
+
+def test_fuzz_featured(tmp_path, online_hm, guard):
+    rng = random.Random(SEED + 5)
+    outside = make_outside(tmp_path)
+    hm = online_hm
+
+    for case_no in range(N):
+        trends = TRENDS
+        for _ in range(rng.randint(1, 4)):
+            trends = mutate_any(rng, trends, outside)
+
+        (hm.cfg_dir / "port_trends.json").write_bytes(to_bytes(rng, trends))
+        hm._PORTS_TRENDS = None
+        hm._PORT_INFO_CACHE.clear()
+        hm._port_attrs_updated = True
+        case = (json.dumps(trends, default=str)[:300],)
+
+        for stage, call in (
+                ("featured", lambda: hm.featured_ports(pre_load=True)),
+                ("discover", lambda: [hm.discover_shelves(mode) for mode in ("all", "rtr", "files", "x")]),
+                ("trending", lambda: hm.list_ports_new(sort_by="trending")),
+                ("downloads_month", lambda: hm.list_ports_new(sort_by="downloads_month")),
+                ("list_trending", lambda: hm.list_ports(sort_by="trending"))):
+            try:
+                call()
+            except (AssertionError, SandboxEscape):
+                raise
+            except Exception as err:
+                record(f"featured:{stage}", err, case)
+
+        outside_intact(outside)
 
 
 ################################################################################

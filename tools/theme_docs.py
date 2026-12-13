@@ -29,7 +29,7 @@ FONT_BOLD = str(DEFAULT_THEME / "Roboto-Medium.ttf")
 
 SCHEMES = ("Dark Mode", "Light Mode", "OLED Mode")
 ## The screens a theme draws (the selection lists and the warnings are always PortMaster's own).
-SCREENS = ("main_menu", "ports_all", "port_info", "port_info_popup", "port_links", "filters", "featured",
+SCREENS = ("main_menu", "ports_all", "port_info", "port_info_popup", "port_links", "filters", "featured", "discover",
            "featured_list", "options", "runtimes", "themes", "theme_schemes", "language", "theme_editor",
            "messages", "message_box")
 

@@ -75,15 +75,15 @@
     "default_theme/theme.json:1044"
   ],
   "IP: {system.ip_address}": [
-    "default_theme/theme.json:1084",
-    "default_theme/theme.json:1084",
     "Doom/theme.json:664",
     "Fallout/theme.json:763",
     "Stardew/theme.json:677",
     "Zelda/theme.json:567",
     "ff_VII/theme.json:539",
     "portmaster_classic/theme.json:590",
-    "portmaster_classic/theme.json:590"
+    "portmaster_classic/theme.json:590",
+    "default_theme/theme.json:1084",
+    "default_theme/theme.json:1084"
   ],
   "{if:theme_info.creator}by {theme_info.creator}  ·  {endif}{theme_info.status}": [
     "default_theme/theme.json:1129"
@@ -101,9 +101,9 @@
     "default_theme/theme.json:252"
   ],
   "{ports_list.filter_ports} games": [
-    "default_theme/theme.json:342",
     "jimmyhat999_grid_dark/theme.json:239",
-    "jimmyhat999_grid_wii/theme.json:239"
+    "jimmyhat999_grid_wii/theme.json:239",
+    "default_theme/theme.json:342"
   ],
   "{if:!ports_list.total_ports::ports_list.filter_ports}{ports_list.filters}{else}All ports{endif}": [
     "default_theme/theme.json:352"
@@ -213,5 +213,17 @@
   ],
   "{port_links.name}\n{port_links.url}": [
     "portmaster_classic/theme.json:500"
+  ],
+  "{if:discover.rtr}Ready to Run{endif}": [
+    "default_theme/theme.json:1528"
+  ],
+  "{if:discover.files}Files Required{endif}": [
+    "default_theme/theme.json:1537"
+  ],
+  "{port_info.genres}{if:port_info.porter}  ·  by {port_info.porter}{endif}{if:discover.downloads}  ·  {discover.downloads}{endif}": [
+    "default_theme/theme.json:1566"
+  ],
+  "{discover.shelf_description}{if:discover.position}  ·  {discover.position}{endif}": [
+    "default_theme/theme.json:1628"
   ]
 }

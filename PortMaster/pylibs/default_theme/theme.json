@@ -62,6 +62,7 @@
                 "divider": "#3a3a3a",
                 "track": "#3a3a3a",
                 "fade": [ 0, 0, 0, 150 ],
+                "text_shadow": [ 26, 26, 26, 200 ],
                 "card_fill": "#2b2b2b"
             },
             "#resources": {
@@ -89,6 +90,7 @@
                 "divider": "#e0e0e0",
                 "track": "#d6d6d6",
                 "fade": [ 0, 0, 0, 110 ],
+                "text_shadow": [ 221, 221, 221, 215 ],
                 "card_fill": "#ffffff"
             },
             "#resources": {
@@ -116,6 +118,7 @@
                 "divider": "#2a2a2a",
                 "track": "#2a2a2a",
                 "fade": [ 0, 0, 0, 170 ],
+                "text_shadow": [ 0, 0, 0, 210 ],
                 "card_fill": "#121212"
             },
             "#resources": {
@@ -1486,6 +1489,159 @@
             "scroll-delay-end": 800,
             "click-sound": "click",
             "click-sound-volume": 64
+        }
+    },
+    "discover": {
+        "#element:background": {},
+        "#element:header_bar": {},
+        "#element:header_brand": {},
+        "#element:header_title": {},
+        "#element:header_status": {},
+        "#element:footer_bar": {},
+        "#element:button_bar": {},
+        "discover_hero": {
+            "area": [ 0.0, 0.085, 1.0, 0.6 ],
+            "image": "{port_info.image}",
+            "image-mode": "cover",
+            "image-align": "midtop"
+        },
+        "discover_fade_side": {
+            "area": [ 0.0, 0.085, 0.62, 0.6 ],
+            "image": "fade_side.png",
+            "image-mode": "stretch",
+            "image-mod": "background"
+        },
+        "discover_fade_bottom": {
+            "area": [ 0.0, 0.3, 1.0, 0.6 ],
+            "image": "fade_bottom.png",
+            "image-mode": "stretch",
+            "image-mod": "background"
+        },
+        "discover_shot": {
+            "area": [ 0.52, 0.115, 0.965, 0.47 ],
+            "image": "{port_info.image}",
+            "image-mode": "fit",
+            "image-align": "midright"
+        },
+        "discover_badge": {
+            "font-shadow": "text_shadow",
+            "font-shadow-size[hires]": 2,
+            "style": "status",
+            "area": [ 0.035, 0.12, 0.5, 0.17 ],
+            "font-size": 13,
+            "align": "midleft",
+            "text": "{if:discover.rtr}Ready to Run{endif}",
+            "text-clip": true
+        },
+        "discover_badge_files": {
+            "font-shadow": "text_shadow",
+            "font-shadow-size[hires]": 2,
+            "style": "strong",
+            "area": [ 0.035, 0.12, 0.5, 0.17 ],
+            "font-size": 13,
+            "font-color": "text_body",
+            "align": "midleft",
+            "text": "{if:discover.files}Files Required{endif}",
+            "text-clip": true
+        },
+        "discover_title": {
+            "font-shadow": "text_shadow",
+            "font-shadow-size[hires]": 2,
+            "style": "title",
+            "area": [ 0.035, 0.165, 0.5, 0.24 ],
+            "font-size": 24,
+            "align": "midleft",
+            "text": "{port_info.title}",
+            "text-clip": true,
+            "autoscroll": "marquee",
+            "scroll-speed": 40,
+            "scroll-delay-start": 1500,
+            "scroll-delay-end": 1500
+        },
+        "discover_description": {
+            "font-shadow": "text_shadow",
+            "font-shadow-size[hires]": 2,
+            "font": "Roboto-Medium.ttf",
+            "style": "body",
+            "area": [ 0.035, 0.295, 0.5, 0.47 ],
+            "font-size": 13,
+            "align": "topleft",
+            "text": "{port_info.description}",
+            "text-wrap": true,
+            "text-clip": true
+        },
+        "discover_meta": {
+            "font-shadow": "text_shadow",
+            "font-shadow-size[hires]": 2,
+            "font": "Roboto-Medium.ttf",
+            "style": "byline",
+            "font-color": "text_body",
+            "area": [ 0.035, 0.245, 0.5, 0.285 ],
+            "font-size": 12,
+            "align": "midleft",
+            "text": "{port_info.genres}{if:port_info.porter}  ·  by {port_info.porter}{endif}{if:discover.downloads}  ·  {discover.downloads}{endif}",
+            "text-clip": true
+        },
+        "discover_shelf": {
+            "style": "section_title",
+            "area": [ 0.035, 0.495, 0.45, 0.545 ],
+            "align": "bottomleft",
+            "text": "{discover.shelf}",
+            "text-clip": true
+        },
+        "mode_list": {
+            "area": [ 0.5, 0.5, 0.965, 0.548 ],
+            "area[1:1|square]": [ 0.36, 0.5, 0.965, 0.548 ],
+            "list-direction": "horizontal",
+            "list-columns": 3,
+            "item-padding": 2,
+            "item-spacer": 6,
+            "font": "Roboto-Medium.ttf",
+            "font-size": 12,
+            "font-color": "text_muted",
+            "alt-fill": "card_fill",
+            "select-fill": "accent",
+            "select-color": "on_accent",
+            "roundness": 10,
+            "roundness[hires]": 16,
+            "list": []
+        },
+        "shelf_list": {
+            "area": [ 0.03, 0.555, 0.97, 0.77 ],
+            "list-direction": "horizontal",
+            "list-labels": false,
+            "item-padding": 3,
+            "item-padding[hires]": 4,
+            "item-spacer": 6,
+            "item-spacer[hires]": 10,
+            "roundness": 6,
+            "roundness[hires]": 9,
+            "select-fill": "accent",
+            "list": [],
+            "click-sound": "click",
+            "click-sound-volume": 64
+        },
+        "discover_next_shelf": {
+            "style": "strong",
+            "area": [ 0.035, 0.785, 0.6, 0.825 ],
+            "font-size": 13,
+            "font-color": "text_faint",
+            "align": "bottomleft",
+            "text": "{discover.next_shelf}",
+            "text-clip": true
+        },
+        "next_shelf_list": {
+            "area": [ 0.03, 0.835, 0.97, 0.905 ],
+            "list-direction": "horizontal",
+            "list-labels": false,
+            "item-padding": 0,
+            "item-spacer": 6,
+            "item-spacer[hires]": 10,
+            "roundness": 4,
+            "list": []
+        },
+        "#element:footer_note": {
+            "text": "{discover.shelf_description}{if:discover.position}  ·  {discover.position}{endif}"
         }
     },
     "featured_ports": {

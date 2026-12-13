@@ -128,11 +128,28 @@ def test_main_menu_back_asks_first(scene_gui, main_menu, monkeypatch, answer):
     assert scene_gui.cancelled == ([True] if answer else [])
 
 
-def test_main_menu_featured_without_any(scene_gui, main_menu, monkeypatch):
-    choose(scene_gui, monkeypatch, 'featured-ports')
+def test_main_menu_discover(scene_gui, main_menu, monkeypatch):
+    ## A theme with a "discover" section (the default theme) gets Discover instead of Featured Ports.
+    assert 'discover' in main_menu.tags['option_list'].options
+    assert 'featured-ports' not in main_menu.tags['option_list'].options
 
-    assert "No featured ports found" in scene_gui.boxes[-1]
-    assert top(scene_gui) is main_menu
+    choose(scene_gui, monkeypatch, 'discover')
+    assert isinstance(top(scene_gui), scene_gui.scenes_mod.DiscoverScene)
+
+
+def test_main_menu_featured_for_older_themes(scene_gui, monkeypatch):
+    ## Themes made before the Discover screen keep Featured Ports.
+    theme_data = dict(scene_gui.theme_data)
+    del theme_data['discover']
+    monkeypatch.setattr(scene_gui, "theme_data", theme_data)
+    main_menu = push(scene_gui, 'main', scene_gui.scenes_mod.MainMenuScene(scene_gui))
+    assert 'discover' not in main_menu.tags['option_list'].options
+
+    ## Made from the same shelves: without charts, the built-in ones.
+    choose(scene_gui, monkeypatch, 'featured-ports')
+    featured = top(scene_gui)
+    assert isinstance(featured, scene_gui.scenes_mod.FeaturedPortsNavigationScene)
+    assert featured.tags['option_list'].list[0] == "Recently Added"
 
 
 def test_konami_code(scene_gui, main_menu, monkeypatch):
@@ -336,13 +353,20 @@ def test_filters_porters(scene_gui, ports_list, monkeypatch):
 ################################################################################
 ## Featured ports
 @pytest.fixture
-def featured(scene_gui):
-    (scene_gui.hm.cfg_dir / "featured_ports.json").write_text(json.dumps([
-        {"name": "Collections", "type": "category", "description": "Lists of lists", "children": [
-            {"name": "Puzzles", "description": "Thinky", "ports": ["2048plus.zip"]},
+def featured(scene_gui, monkeypatch):
+    ## The lists as hm.featured_ports() makes them (from the Discover shelves, tests/test_hm_featured.py).
+    hm = scene_gui.hm
+
+    def ports(*names):
+        return {name: hm.port_info(name) for name in names}
+
+    items = [
+        {"name": "Collections", "type": "category", "description": "Lists of lists", "image": "", "children": [
+            {"name": "Puzzles", "type": "ports", "description": "Thinky", "image": "", "ports": ports("2048plus.zip")},
             ]},
-        {"name": "Platformers", "description": "Jumpy", "ports": ["sprout.zip", "100liljumps.zip"]},
-        ]))
+        {"name": "Platformers", "type": "ports", "description": "Jumpy", "image": "", "ports": ports("sprout.zip", "100liljumps.zip")},
+        ]
+    monkeypatch.setattr(hm, "featured_ports", lambda pre_load=False: items)
     return push(scene_gui, 'featured-ports', scene_gui.scenes_mod.FeaturedPortsNavigationScene(scene_gui))
 
 
@@ -382,6 +406,17 @@ def test_featured_category(scene_gui, featured, monkeypatch):
     press(scene_gui, monkeypatch, 'B')
     press(scene_gui, monkeypatch, 'B')
     assert top(scene_gui) is featured
+
+
+def test_featured_back_shows_the_selected_list(scene_gui, featured, monkeypatch):
+    ## Into a menu and back: the picture and description are the selected item's again, not the
+    ## last thing shown inside.
+    press(scene_gui, monkeypatch, 'A')
+    assert scene_gui.get_data('featured_ports.description') == "Thinky"
+    press(scene_gui, monkeypatch, 'B')
+    assert top(scene_gui) is featured
+    assert scene_gui.get_data('featured_ports.name') == "Collections"
+    assert scene_gui.get_data('featured_ports.description') == "Lists of lists"
 
 
 def test_featured_breadcrumbs(scene_gui):
@@ -750,3 +785,116 @@ def test_keyboard(scene_gui, monkeypatch):
 
     press(scene_gui, monkeypatch, 'B')
     assert top(scene_gui) is not keyboard
+
+
+################################################################################
+## Discover
+TRENDS = {"version": 1, "ports": {
+    "sprout.zip": {"d7": 10, "d30": 40, "total": 900, "trend": 0.5},
+    "100liljumps.zip": {"d7": 90, "d30": 300, "total": 100, "trend": 6.2},
+    "2048plus.zip": {"d7": 50, "d30": 200, "total": 5000, "new": 12.5}},
+    "shelves": [
+        {"id": "month", "name": "Top This Month", "description": "x", "field": "d30"},
+        {"id": "custom", "name": "Picks", "description": "Good ones", "field": "total"},
+        {"id": "genre-platformer", "name": "Platformers", "description": "x", "field": "d30", "filters": ["platformer"]}]}
+
+
+@pytest.fixture
+def discover(scene_gui, monkeypatch):
+    import datetime
+    from harbourmaster import hm_featured
+
+    monkeypatch.setattr(hm_featured, "DISCOVER_SHELF_MIN", 1)
+    hm = scene_gui.hm
+    (hm.cfg_dir / "port_trends.json").write_text(json.dumps(dict(TRENDS, as_of=datetime.date.today().isoformat())))
+    hm._PORTS_TRENDS = None
+    hm._PORT_INFO_CACHE.clear()
+    hm.cfg_data.pop('discover_mode', None)
+    return push(scene_gui, 'discover', scene_gui.scenes_mod.DiscoverScene(scene_gui))
+
+
+def test_discover_shelves(scene_gui, discover, monkeypatch):
+    assert scene_gui.get_data('discover.shelf') == "Top This Month"
+    assert scene_gui.get_data('discover.next_shelf') == "Picks"
+    assert discover.port_list == ["100liljumps.zip", "2048plus.zip", "sprout.zip"]
+    assert scene_gui.get_data('port_info.title') == "100 Lil Jumps"
+    assert scene_gui.get_data('discover.downloads') == "90 downloads this week"
+    assert (scene_gui.get_data('discover.rtr'), scene_gui.get_data('discover.files')) == ("Y", "")
+    assert scene_gui.get_data('discover.position') == "1 / 3"
+    ## The next shelf's tiles, under this one.
+    assert discover.next_list.list == ["2048 Plus", "-SPROUT-", "100 Lil Jumps"]
+
+    ## Along the shelf.
+    press(scene_gui, monkeypatch, 'RIGHT')
+    press(scene_gui, monkeypatch, 'RIGHT')
+    assert scene_gui.get_data('port_info.title') == "-SPROUT-"
+    assert (scene_gui.get_data('discover.rtr'), scene_gui.get_data('discover.files')) == ("", "Y")
+
+    ## Down a shelf and back up: it's where it was left.
+    press(scene_gui, monkeypatch, 'DOWN')
+    assert scene_gui.get_data('discover.shelf') == "Picks"
+    assert discover.port_list[0] == "2048plus.zip"
+    press(scene_gui, monkeypatch, 'UP')
+    assert scene_gui.get_data('discover.shelf') == "Top This Month"
+    assert scene_gui.get_data('port_info.title') == "-SPROUT-"
+
+    ## Nothing above the first shelf.
+    press(scene_gui, monkeypatch, 'UP')
+    assert scene_gui.get_data('discover.shelf') == "Top This Month"
+
+
+def test_discover_modes(scene_gui, discover, monkeypatch):
+    assert scene_gui.get_data('discover.mode') == "All Ports"
+    ## The three as chips, the one in use selected; the Y button says what it does, not the next mode.
+    assert discover.mode_list.list == ["All Ports", "Ready to Run", "Files Required"]
+    assert discover.mode_list.selected == 0
+    assert "Filter" in [item[-1] if isinstance(item, tuple) else item for item in discover.tags['button_bar'].bar]
+    press(scene_gui, monkeypatch, 'DOWN')
+
+    press(scene_gui, monkeypatch, 'Y')
+    assert scene_gui.get_data('discover.mode') == "Ready to Run"
+    ## Still on the same shelf, now ready to run ports only; remembered for next time.
+    assert scene_gui.get_data('discover.shelf') == "Picks"
+    assert discover.port_list == ["2048plus.zip", "100liljumps.zip"]
+    assert scene_gui.hm.cfg_data['discover_mode'] == 'rtr'
+
+    press(scene_gui, monkeypatch, 'Y')
+    assert scene_gui.get_data('discover.mode') == "Files Required"
+    assert discover.port_list == ["sprout.zip"]
+    assert discover.mode_list.selected == 2
+
+    ## LEFT / RIGHT move along the shelf, never the chips.
+    press(scene_gui, monkeypatch, 'RIGHT')
+    assert discover.mode_list.selected == 2
+
+    press(scene_gui, monkeypatch, 'Y')
+    assert scene_gui.get_data('discover.mode') == "All Ports"
+
+
+def test_discover_port_info(scene_gui, discover, monkeypatch):
+    press(scene_gui, monkeypatch, 'A')
+    info = top(scene_gui)
+    assert isinstance(info, scene_gui.scenes_mod.PortInfoScene)
+    assert info.port_name == "100liljumps.zip"
+
+    ## Its next / previous port buttons move along the shelf.
+    assert discover.select_next_port() == "2048plus.zip"
+    assert discover.select_prev_port() == "100liljumps.zip"
+
+    press(scene_gui, monkeypatch, 'B')
+    assert top(scene_gui) is discover
+    press(scene_gui, monkeypatch, 'B')
+    assert top(scene_gui) is not discover
+
+
+def test_discover_nothing(scene_gui, monkeypatch):
+    from harbourmaster import hm_featured
+    monkeypatch.setattr(hm_featured, "DISCOVER_SHELF_MIN", 50)
+    scene = push(scene_gui, 'discover', scene_gui.scenes_mod.DiscoverScene(scene_gui))
+    assert scene.port_list == []
+    assert scene_gui.get_data('discover.shelf') == "Nothing to show"
+
+    ## Nothing to open, and the buttons don't break.
+    for button in ('A', 'RIGHT', 'DOWN', 'Y'):
+        press(scene_gui, monkeypatch, button)
+    assert top(scene_gui) is scene

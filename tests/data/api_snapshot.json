@@ -21,8 +21,6 @@
     "_ports_dir_is_dir",
     "_ports_dir_is_file",
     "_ports_dir_relative_to",
-    "_process_featured_ports_image",
-    "_process_featured_ports_items",
     "build_port_attrs",
     "check_runtime",
     "featured_ports",
