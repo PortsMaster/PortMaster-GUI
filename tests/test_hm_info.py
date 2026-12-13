@@ -98,9 +98,11 @@ def test_base_files_are_created(hm):
     assert json.loads((cfg_dir / "ports_info.json").read_text()) == {"items": {}, "md5": {}, "ports": {}, "portsmd_fix": {}}
     assert json.loads((cfg_dir / "porters.json").read_text()) == {}
     assert json.loads((cfg_dir / "port_stats.json").read_text()) == {"ports": {}, "total_downloads": 0}
-    assert json.loads((cfg_dir / "featured_ports.json").read_text()) == []
+    assert json.loads((cfg_dir / "port_trends.json").read_text()) == {}
+    ## The hand-made featured lists aren't used any more.
+    assert not (cfg_dir / "featured_ports.json").exists()
     assert not (cfg_dir / "featured_images.zip").exists()
-    assert (cfg_dir / "featured_ports").is_dir()
+    assert not (cfg_dir / "featured_ports").exists()
 
 
 def test_existing_files_are_kept(hm):
@@ -283,45 +285,28 @@ def test_big_download_validation_failure_keeps_the_old_file(info_hm, info_repo, 
 
 
 ################################################################################
-## Featured ports
-def test_featured_images_zip_is_extracted(info_hm, info_repo):
-    info_repo.add("featured_images.zip", zip_bytes({
-        "images/one.png": b"png1",
-        "images/sub/two.jpg": b"jpg2",
-        "images/": b"",
-        "images/readme.txt": b"skip",
-        "../escape.png": b"flattened",
-        }))
-    info_hm.load_info()
+## Featured ports: made from the download charts, the old files aren't fetched and go
+def test_old_featured_files_are_removed(hm):
+    (hm.cfg_dir / "featured_ports.json").write_text("[]")
+    (hm.cfg_dir / "featured_images.zip").write_bytes(b"zip")
+    (hm.cfg_dir / "featured_ports").mkdir(exist_ok=True)
+    (hm.cfg_dir / "featured_ports" / "banner.jpg").write_bytes(b"jpg")
+    hm.load_info()
 
-    featured = info_hm.cfg_dir / "featured_ports"
-    assert sorted(path.name for path in featured.iterdir()) == ["escape.png", "one.png", "two.jpg"]
-    assert (featured / "two.jpg").read_bytes() == b"jpg2"
-    assert not (info_hm.cfg_dir / "escape.png").exists()
+    for name in ("featured_ports.json", "featured_images.zip", "featured_ports"):
+        assert not (hm.cfg_dir / name).exists(), name
 
 
-def test_featured_images_fetched_one_by_one(info_hm, info_repo):
-    info_repo.add("images/three.png", b"png3")
-    info_repo.add("images/notes.txt", b"skip")
-    info_hm.load_info()
-
-    featured = info_hm.cfg_dir / "featured_ports"
-    assert (featured / "three.png").read_bytes() == b"png3"
-    assert not (featured / "notes.txt").exists()
-
-    ## Up to date now: not fetched again.
-    info_repo.fetched.clear()
-    info_hm.cfg_data.pop('last-info-check')
-    info_hm.load_info()
-    assert info_repo.fetched == [info_hm.PORT_INFO_JSON]
-
-
-def test_images_in_the_zip_are_not_fetched_again(info_hm, info_repo):
+def test_featured_files_are_not_fetched(info_hm, info_repo):
+    info_repo.add("port_trends.json", b'{"version": 1}')
+    info_repo.add("featured_ports.json", b"[]")
     info_repo.add("featured_images.zip", zip_bytes({"images/one.png": b"png1"}))
-    info_repo.add("images/one.png", b"png1")
+    info_repo.add("images/two.png", b"png2")
     info_hm.load_info()
 
-    assert not any(url.endswith("images/one.png") for url in info_repo.fetched)
+    assert (info_hm.cfg_dir / "port_trends.json").read_bytes() == b'{"version": 1}'
+    assert not any("featured" in url or "/images/" in url for url in info_repo.fetched + info_repo.downloaded)
+    assert not (info_hm.cfg_dir / "featured_ports").exists()
 
 
 ################################################################################

@@ -783,7 +783,7 @@ Sorting and filters, with `_CHECKED` and `_UNCHECKED` for each. The ports list s
 
 ![featured_ports_list](docs/theme/screens/featured.png) ![featured_ports](docs/theme/screens/featured_list.png)
 
-Featured Ports: the lists of ports (`option_list`, with `{featured_ports.name}`, `{featured_ports.description}` and `{featured_ports.image}`), then a list's ports, like the ports list.
+Featured Ports, for themes without a `discover` section: the same shelves as Discover as lists (`option_list`, with `{featured_ports.name}`, `{featured_ports.description}` and `{featured_ports.image}`, the list's top port's screenshot; the genres in a Genres menu), then a list's ports, like the ports list.
 
 ### discover
 

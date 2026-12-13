@@ -188,7 +188,7 @@ def shot_filters(gui):
 
 def _need_featured(gui):
     if not gui.hm.featured_ports(pre_load=True):
-        raise MissingSection("no featured ports downloaded yet, start the server once with the network on")
+        raise MissingSection("no ports downloaded yet, start the server once with the network on")
 
 
 def shot_featured(gui):

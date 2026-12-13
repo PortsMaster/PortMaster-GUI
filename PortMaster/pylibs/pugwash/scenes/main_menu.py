@@ -2,7 +2,6 @@
 #
 # The main menu.
 
-from harbourmaster.hm_featured import DISCOVER_MAX_AGE_DAYS
 from harbourmaster.i18n import _
 from .base import BaseScene
 from .discover import DiscoverScene
@@ -34,12 +33,11 @@ class MainMenuScene(BaseScene):
                 _('Discover'),
                 description=_("Trending, new and popular ports to try"))
         else:
-            ## Made from the download charts when there are any (featured_ports()), else the hand-made lists.
-            charts = self.gui.hm is not None and self.gui.hm.port_trends_fresh(DISCOVER_MAX_AGE_DAYS) and self.gui.hm.port_trends()['shelves']
+            ## Made from the same shelves (featured_ports()).
             self.tags['option_list'].add_option(
                 'featured-ports',
                 _('Featured Ports'),
-                description=_("Trending, new and popular ports to try") if charts else _("Hand curated lists of ports"))
+                description=_("Trending, new and popular ports to try"))
         self.tags['option_list'].add_option(
             'install',
             _("All Ports"),

@@ -145,9 +145,11 @@ def test_main_menu_featured_for_older_themes(scene_gui, monkeypatch):
     main_menu = push(scene_gui, 'main', scene_gui.scenes_mod.MainMenuScene(scene_gui))
     assert 'discover' not in main_menu.tags['option_list'].options
 
+    ## Made from the same shelves: without charts, the built-in ones.
     choose(scene_gui, monkeypatch, 'featured-ports')
-    assert "No featured ports found" in scene_gui.boxes[-1]
-    assert top(scene_gui) is main_menu
+    featured = top(scene_gui)
+    assert isinstance(featured, scene_gui.scenes_mod.FeaturedPortsNavigationScene)
+    assert featured.tags['option_list'].list[0] == "Recently Added"
 
 
 def test_konami_code(scene_gui, main_menu, monkeypatch):
@@ -351,13 +353,20 @@ def test_filters_porters(scene_gui, ports_list, monkeypatch):
 ################################################################################
 ## Featured ports
 @pytest.fixture
-def featured(scene_gui):
-    (scene_gui.hm.cfg_dir / "featured_ports.json").write_text(json.dumps([
-        {"name": "Collections", "type": "category", "description": "Lists of lists", "children": [
-            {"name": "Puzzles", "description": "Thinky", "ports": ["2048plus.zip"]},
+def featured(scene_gui, monkeypatch):
+    ## The lists as hm.featured_ports() makes them (from the Discover shelves, tests/test_hm_featured.py).
+    hm = scene_gui.hm
+
+    def ports(*names):
+        return {name: hm.port_info(name) for name in names}
+
+    items = [
+        {"name": "Collections", "type": "category", "description": "Lists of lists", "image": "", "children": [
+            {"name": "Puzzles", "type": "ports", "description": "Thinky", "image": "", "ports": ports("2048plus.zip")},
             ]},
-        {"name": "Platformers", "description": "Jumpy", "ports": ["sprout.zip", "100liljumps.zip"]},
-        ]))
+        {"name": "Platformers", "type": "ports", "description": "Jumpy", "image": "", "ports": ports("sprout.zip", "100liljumps.zip")},
+        ]
+    monkeypatch.setattr(hm, "featured_ports", lambda pre_load=False: items)
     return push(scene_gui, 'featured-ports', scene_gui.scenes_mod.FeaturedPortsNavigationScene(scene_gui))
 
 

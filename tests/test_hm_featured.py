@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 #
 # port_trends.json (PortMaster-Info's tools/port_trends.py), the trending sorts, the Discover
-# screen's shelves, and featured_ports.json with bad data in it.
+# screen's shelves, and Featured Ports made from them.
 
 import datetime
 import json
@@ -181,27 +181,11 @@ def test_discover_builtin_shelves(online_hm, few, trends):
 
 
 ################################################################################
-## featured_ports.json with bad data: the screen still opens
-def test_featured_bad_items(online_hm):
-    (online_hm.cfg_dir / "featured_ports.json").write_text(json.dumps([
-        {"name": 5, "ports": ["sprout.zip"]},
-        {"name": "Good", "description": ["x"], "image": 7, "ports": [None, 3, "sprout.zip"]},
-        {"name": "Long image", "image": "x" * 5000, "ports": ["sprout.zip"]},
-        ]))
-    items = online_hm.featured_ports(pre_load=True)
-    assert [item['name'] for item in items] == ["Good", "Long image"]
-    assert items[0]['description'] == "" and items[0]['image'] == ""
-    assert list(items[0]['ports']) == ["sprout.zip"]
-    assert items[1]['image'] == ""
-
-
-################################################################################
-## Featured Ports from the charts, for themes without the Discover screen
-def test_featured_from_charts(online_hm, few):
+## Featured Ports, for themes without the Discover screen: the same shelves
+def test_featured_ports(online_hm, few):
     source = online_hm.sources['pm']
     (source._images_dir / "100liljumps.screenshot.png").write_bytes(b"png")
     source._load_images()
-    (online_hm.cfg_dir / "featured_ports.json").write_text(json.dumps([{"name": "Old list", "ports": ["sprout.zip"]}]))
     write_trends(online_hm, TRENDS, SHELVES)
 
     items = online_hm.featured_ports(pre_load=True)
@@ -218,12 +202,15 @@ def test_featured_from_charts(online_hm, few):
     assert genres['image'] == genres['children'][0]['image']
 
 
-@pytest.mark.parametrize("trends", ["missing", "old", "no shelves"])
-def test_featured_without_charts(online_hm, few, trends):
-    ## No (fresh) charts: PortMaster-Info's hand-made lists, as before.
-    if trends == "old":
-        write_trends(online_hm, TRENDS, SHELVES, as_of=today(hm_featured.DISCOVER_MAX_AGE_DAYS + 1))
-    elif trends == "no shelves":
-        write_trends(online_hm, TRENDS)
+def test_featured_ports_without_charts(online_hm, few):
+    ## The built-in shelves; PortMaster-Info's hand-made featured_ports.json is never read.
     (online_hm.cfg_dir / "featured_ports.json").write_text(json.dumps([{"name": "Old list", "ports": ["sprout.zip"]}]))
-    assert [item['name'] for item in online_hm.featured_ports()] == ["Old list"]
+    (online_hm.cfg_dir / "port_stats.json").write_text(json.dumps({"ports": {"2048plus.zip": 50, "sprout.zip": 7}}))
+    online_hm._PORTS_DOWNLOAD = None
+    names = [item['name'] for item in online_hm.featured_ports()]
+    assert names[:3] == ["Recently Added", "All-Time Top", "Recently Updated"] and names[-1] == "Genres"
+    assert "Old list" not in names
+
+
+def test_featured_ports_no_ports(hm):
+    assert hm.featured_ports() == []

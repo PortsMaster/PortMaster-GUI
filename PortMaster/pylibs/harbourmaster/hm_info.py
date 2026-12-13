@@ -2,7 +2,6 @@
 
 import datetime
 import shutil
-import zipfile
 from harbourmaster.i18n import _
 from loguru import logger
 from .info import is_safe_port_item
@@ -292,14 +291,6 @@ class InfoMixin:
                 "port_trends.json",
                 '{}',
                 _("Fetching latest port trends.")),
-            (
-                "featured_ports.json",
-                '[]',
-                _("Fetching latest featured ports.")),
-            (
-                "featured_images.zip",
-                None, # Doesn't matter if it doesn't exist.
-                _("Fetching latest featured port images zip."))
             ]
 
         # Create empty files for fallback.
@@ -314,10 +305,10 @@ class InfoMixin:
             with open(local_file, 'w') as fh:
                 fh.write(base_data)
 
-        # And this for good luck.
-        featured_ports_dir  = self.cfg_dir / "featured_ports/"
-        if not featured_ports_dir.is_dir():
-            featured_ports_dir.mkdir(0o755, exist_ok=True, parents=True)
+        ## The hand-made featured lists and their banners (featured_ports.json, featured_images.zip and the
+        ## images/ folder), which older PortMasters downloaded: Featured Ports and Discover are made from the
+        ## download charts now (port_trends.json), so the copies left behind go.
+        self._remove_old_featured_files()
 
         # Delete some old config keys.
         if "featured_ports_checked" in self.cfg_data:
@@ -367,10 +358,6 @@ class InfoMixin:
 
             file_name = item['path']
 
-            # Fix featured ports images local path.
-            if file_name.startswith('images/'):
-                file_name = 'featured_ports/' + file_name.split('/', 1)[-1]
-
             port_info_info[file_name] = {
                 'sha':  item['sha'],
                 'size': item['size'],
@@ -400,65 +387,19 @@ class InfoMixin:
                 port_info_info[file_name]['size'],
                 port_info_info[file_name]['sha'])
 
-        featured_ports_images = {}
-
-        # Extract the featured_images.zip
-        if port_info_info.get("featured_images.zip", {}).get("updated", False):
-            # Updated featured_images.zip :)
-            with zipfile.ZipFile(self.cfg_dir / "featured_images.zip", 'r') as zf:
-                logger.info("Extracting featured_images.zip")
-
-                for file_info in zf.infolist():
-                    if file_info.filename.endswith('/'):
-                        continue
-
-                    # We only want images.
-                    if not file_info.filename.endswith(('.png', '.jpg')):
-                        continue
-
-                    logger.info(f"- {file_info.filename}")
-
-                    # Force it to only keep the file name, because I don't trust you (or me) to not fuck it up.
-                    local_file = featured_ports_dir / file_info.filename.rsplit('/', 1)[-1]
-                    featured_ports_images[local_file.name] = True
-
-                    with local_file.open('wb') as fh:
-                        fh.write(zf.read(file_info.filename))
-
-        # Hopefully catch any images that weren't in the featured_images.zip
-        for file_name in port_info_info:
-            if not file_name.startswith('featured_ports/'):
-                continue
-
-            if not file_name.endswith(('.png', '.jpg')):
-                continue
-
-            local_file = self.cfg_dir / file_name
-
-            # Skip ones that were just extracted in the zip file.
-            if featured_ports_images.get(local_file.name):
-                continue
-
-            local_sha = calculate_git_blob_sha_file(local_file)
-            logger.debug(f"{file_name}: {local_sha} vs {port_info_info[file_name]['sha']}")
-            if local_sha == port_info_info[file_name]['sha']:
-                continue
-
-            self.callback.message("  - {}".format(_("Fetching featured port image {file_name}").format(file_name=local_file.name)))
-
-            port_info_info[file_name]['updated'] = self.load_info_fetch_remote(
-                local_file,
-                port_info_info[file_name]['url'],
-                port_info_info[file_name]['size'],
-                port_info_info[file_name]['sha'])
-
-        # Check the featured_ports.json
-        # if port_info_info.get("featured_ports.json", {}).get("updated", False):
-        #     self.featured_ports()
-
         self.cfg_data['last-info-check'] = datetime.datetime.now().isoformat()
 
         return
+
+    def _remove_old_featured_files(self):
+        for name in ("featured_ports.json", "featured_images.zip"):
+            old_file = self.cfg_dir / name
+            if old_file.is_file():
+                old_file.unlink()
+
+        old_dir = self.cfg_dir / "featured_ports"
+        if old_dir.is_dir() and not old_dir.is_symlink():
+            shutil.rmtree(old_dir, ignore_errors=True)
 
     def porters_list(self):
         return list(self.porters().keys())

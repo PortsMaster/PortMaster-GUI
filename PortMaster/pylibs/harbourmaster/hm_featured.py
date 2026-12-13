@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: MIT
 
 from harbourmaster.i18n import _
-from loguru import logger
-from .util import json_safe_load
 
 
 def _is_file(path):
@@ -11,10 +9,6 @@ def _is_file(path):
         return path.is_file()
     except (OSError, ValueError):
         return False
-
-
-def _featured_text(value):
-    return value if isinstance(value, str) else ""
 
 
 ## Ports per Discover shelf.
@@ -68,7 +62,8 @@ def discover_shelf_text(shelf):
 
 class FeaturedMixin:
     """
-    HarbourMaster methods: Featured ports lists.
+    HarbourMaster methods: the Discover screen's shelves, from PortMaster-Info's download charts
+    (port_trends.json), and Featured Ports made from them for themes without Discover.
     """
 
     def _featured_screenshot(self, port_names):
@@ -80,14 +75,15 @@ class FeaturedMixin:
 
         return ""
 
-    def featured_from_charts(self):
+    def featured_ports(self, pre_load=False):
         """
-        Featured Ports made from the download charts (port_trends.json's shelves), for themes without the
-        Discover screen: the charts as lists, the genres in a Genres menu, each showing its top port's
-        screenshot. [] without (fresh) charts.
+        Featured Ports, for themes without the Discover screen, made from the same shelves: each as a list (its
+        top port's screenshot as its picture), the genres in a Genres menu. [{"name", "description", "image",
+        "type": "ports", "ports": {name: port info}} or {..., "type": "category", "children": [...]}].
+        (PortMaster-Info's hand-made featured_ports.json is no longer read; older PortMasters still use it.)
         """
         lists, genres = [], []
-        for shelf in self.discover_shelves('all', builtin=False):
+        for shelf in self.discover_shelves('all'):
             item = {
                 'name': shelf['name'],
                 'description': shelf['description'],
@@ -107,30 +103,6 @@ class FeaturedMixin:
                 })
 
         return lists
-
-    def featured_ports(self, pre_load=False):
-        ## The download charts when there are any; PortMaster-Info's hand-made lists otherwise
-        ## (first start, offline), which is all older PortMasters show.
-        charts = self.featured_from_charts()
-        if charts:
-            return charts
-
-        featured_ports_file = self.cfg_dir / "featured_ports.json"
-        featured_ports_dir = self.cfg_dir / "featured_ports/"
-
-        if not featured_ports_dir.is_dir():
-            featured_ports_dir.mkdir(0o755)
-
-        if not featured_ports_file.is_file():
-            return []
-
-        with featured_ports_file.open('r') as fh:
-            featured_ports = json_safe_load(fh)
-
-        if not isinstance(featured_ports, list):
-            return []
-
-        return self._process_featured_ports_items(featured_ports, featured_ports_dir, pre_load)
 
     def _discover_builtin_shelves(self):
         """Shelves for when there's no (fresh) port_trends.json: first run, offline, or the charts job stopped."""
@@ -157,21 +129,18 @@ class FeaturedMixin:
         value = self.port_trend(port_name, field, 0)
         return value if value > 0 else None
 
-    def discover_shelves(self, mode='all', builtin=True):
+    def discover_shelves(self, mode='all'):
         """
         The Discover screen: [{"id", "name", "description", "ports": {port name: port info}}], each shelf's ports
         best first, only ports this device can run. mode is a DISCOVER_MODES key: all, ready to run only, or only
         the ones that need game files. Shelves from port_trends.json (PortMaster-Info decides them), or built-in
-        ones without it (unless builtin is False: then none).
+        ones without it.
         """
         shelves = []
         if self.port_trends_fresh(DISCOVER_MAX_AGE_DAYS):
             shelves = self.port_trends()['shelves']
 
         if not shelves:
-            if not builtin:
-                return []
-
             shelves = self._discover_builtin_shelves()
 
         extra = DISCOVER_MODES.get(mode, [])
@@ -204,103 +173,3 @@ class FeaturedMixin:
                 })
 
         return results
-
-    def _process_featured_ports_items(self, items, featured_ports_dir, pre_load, path_prefix=""):
-        results = []
-        for idx, item in enumerate(items):
-            if not isinstance(item, dict):
-                continue
-
-            if not isinstance(item.get('name', None), str) or item['name'] == "":
-                if pre_load:
-                    logger.error(f"Bad featured_ports{path_prefix}[{idx}]: Missing name")
-                continue
-
-            item_type = item.get('type', 'ports')  # Default to 'ports' for backward compatibility
-
-            # Handle nested categories
-            if item_type == 'category':
-                children = item.get('children', [])
-                if not isinstance(children, list):
-                    if pre_load:
-                        logger.error(f"Bad featured_ports{path_prefix}[{idx}]: category children must be a list")
-                    continue
-
-                processed_item = {
-                    'name': item['name'],
-                    'description': _featured_text(item.get('description')),
-                    'image': self._process_featured_ports_image(item.get('image'), featured_ports_dir),
-                    'type': 'category',
-                    'children': self._process_featured_ports_items(children, featured_ports_dir, pre_load, f"{path_prefix}[{idx}].children")
-                    }
-
-                # Only include categories that have children
-                if len(processed_item['children']) > 0:
-                    results.append(processed_item)
-
-            else:  # item_type == 'ports' or backward compatibility
-                # Is this an older deprecated featured ports list?
-                deprecated_list = item.get('deprecated', False)
-                if deprecated_list:
-                    continue
-
-                # Handle port lists (backward compatible with old format)
-                ports_list = item.get('ports', None)
-                if ports_list is None:
-                    if pre_load:
-                        logger.error(f"Bad featured_ports{path_prefix}[{idx}]: Missing ports info")
-                    continue
-
-                if not isinstance(ports_list, list):
-                    if pre_load:
-                        logger.error(f"Bad featured_ports{path_prefix}[{idx}]: bad ports item")
-                    continue
-
-                port_list_ports = {}
-                for idx2, port_name in enumerate(ports_list):
-                    if not isinstance(port_name, str):
-                        if pre_load:
-                            logger.error(f"Bad featured_ports{path_prefix}[{idx}]['ports'][{idx2}]: not a port name")
-                        continue
-
-                    port_info = self.port_info(port_name)
-                    if port_info is None:
-                        if pre_load:
-                            logger.error(f"Bad featured_ports{path_prefix}[{idx}]['ports'][{idx2}]: unknown port {port_name}")
-                        continue
-
-                    # Only show ports in here that are possible to install.
-                    if not self.match_requirements(port_info):
-                        continue
-
-                    port_list_ports[port_info['name']] = port_info
-
-                if len(port_list_ports) == 0:
-                    # Don't show empty featured ports.
-                    continue
-
-                processed_item = {
-                    'name': item['name'],
-                    'description': _featured_text(item.get('description')),
-                    'image': self._process_featured_ports_image(item.get('image'), featured_ports_dir),
-                    'type': 'ports',
-                    'ports': port_list_ports,
-                }
-
-                results.append(processed_item)
-
-        return results
-
-    def _process_featured_ports_image(self, image_name, featured_ports_dir):
-        if isinstance(image_name, str) and image_name != "":
-            # image_url = self.PORT_INFO_URL + image_name
-            image_file = featured_ports_dir / image_name.rsplit('/', 1)[-1]
-
-            if not _is_file(image_file):
-                ## We no longer download here, it is now done in load_info.
-                # download_info = download(image_file, image_url, callback=self.callback, no_check=True)
-                # if download_info is None:
-                return ""
-
-            return str(image_file)
-        return ""
