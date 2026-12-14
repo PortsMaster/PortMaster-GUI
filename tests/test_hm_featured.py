@@ -143,13 +143,26 @@ def test_discover_modes(online_hm, few):
     assert "rtr" not in shelves(online_hm, 'files')
 
 
-def test_discover_names(online_hm, few):
-    write_trends(online_hm, TRENDS, SHELVES)
+def test_discover_names(online_hm, few, monkeypatch):
+    ## A shelf's text in the user's language when PortMaster knows it (PortMaster-Info's defaults), otherwise
+    ## as PortMaster-Info has it: so text edited there shows as written.
+    german = {"Top This Month": "Top des Monats", "The most downloaded ports in the last 30 days.": "Die meistgeladenen Ports"}
+    monkeypatch.setattr(hm_featured, "_", lambda text: german.get(text, text))
+    write_trends(online_hm, TRENDS, [
+        {"id": "month", "name": "Top This Month", "description": "The most downloaded ports in the last 30 days.", "field": "d30"},
+        {"id": "custom", "name": "Jacob's Picks", "description": "Good ones", "field": "total"},
+        ])
     names = {shelf['id']: (shelf['name'], shelf['description']) for shelf in online_hm.discover_shelves()}
-    ## Known ids in the user's language, the rest as PortMaster-Info has them.
-    assert names["month"] == ("Top This Month", "The most downloaded ports in the last 30 days.")
-    assert names["genre-platformer"] == ("Platformer", "The most downloaded Platformer ports.")
+    assert names["month"] == ("Top des Monats", "Die meistgeladenen Ports")
     assert names["custom"] == ("Jacob's Picks", "Good ones")
+
+
+def test_discover_strings_cover_the_defaults():
+    ## The built-in shelves' text is among the strings put up for translation.
+    import inspect
+    source = inspect.getsource(hm_featured._discover_strings)
+    for name, description in hm_featured.DISCOVER_GENRES.values():
+        assert f'_("{name}")' in source and f'_("{description}")' in source
 
 
 def test_discover_shelf_min(online_hm):
@@ -190,7 +203,7 @@ def test_featured_ports(online_hm, few):
 
     items = online_hm.featured_ports(pre_load=True)
     assert [item['name'] for item in items] == ["Top This Month", "Top Ready to Run", "Jacob's Picks", "Genres"]
-    assert items[0]['description'] == "The most downloaded ports in the last 30 days."
+    assert items[0]['description'] == "x"
     assert list(items[0]['ports']) == ["100liljumps.zip", "2048plus.zip", "sprout.zip"]
     ## The top port's screenshot; the next one with a screenshot when it has none.
     assert items[0]['image'] == str(source._images_dir / "100liljumps.screenshot.png")
@@ -198,7 +211,7 @@ def test_featured_ports(online_hm, few):
 
     genres = items[3]
     assert genres['type'] == 'category'
-    assert [child['name'] for child in genres['children']] == ["Platformer"]
+    assert [child["name"] for child in genres["children"]] == ["Platformers"]
     assert genres['image'] == genres['children'][0]['image']
 
 
@@ -214,3 +227,51 @@ def test_featured_ports_without_charts(online_hm, few):
 
 def test_featured_ports_no_ports(hm):
     assert hm.featured_ports() == []
+
+
+################################################################################
+## Hand-made shelves (Port of the Month, seasonal): a list of ports, in order
+def test_clean_port_trends_hand_made_shelf():
+    result = hm_info.clean_port_trends({"shelves": [
+        {"id": "potm", "name": "Port of the Month", "description": "Picks", "ports": ["Sprout.zip", 5, "", "rota.zip"]},
+        {"id": "bad", "name": "No field, no ports"},
+        ]})
+    assert result["shelves"] == [{"id": "potm", "name": "Port of the Month", "description": "Picks",
+                                  "field": None, "filters": [], "ports": ["sprout.zip", "rota.zip"]}]
+
+
+def test_discover_hand_made_shelf(online_hm, few):
+    write_trends(online_hm, TRENDS, [
+        {"id": "potm", "name": "Port of the Month", "description": "x", "ports": ["2048plus.zip", "sprout.zip", "missing.zip", "100liljumps.zip"]},
+        ] + SHELVES)
+    shelves = online_hm.discover_shelves()
+    assert shelves[0]['id'] == "potm"
+    assert (shelves[0]['name'], shelves[0]['description']) == ("Port of the Month", "x")
+    ## In its own order, not ranked; unknown ports left out.
+    assert list(shelves[0]['ports']) == ["2048plus.zip", "sprout.zip", "100liljumps.zip"]
+
+    ## The Ready to Run choice and what the device can run apply too.
+    assert list(online_hm.discover_shelves('rtr')[0]['ports']) == ["2048plus.zip", "100liljumps.zip"]
+    online_hm.device['capabilities'] = ["x86_64"]
+    online_hm._port_attrs_updated = True
+    assert list(online_hm.discover_shelves()[0]['ports']) == ["2048plus.zip"]
+
+
+def test_hand_made_shelf_in_featured_ports(online_hm, few):
+    write_trends(online_hm, TRENDS, [
+        {"id": "christmas", "name": "Christmas", "description": "x", "ports": ["sprout.zip", "2048plus.zip"]}] + SHELVES)
+    items = online_hm.featured_ports()
+    assert items[0]['name'] == "Christmas" and items[0]['type'] == "ports"
+    assert list(items[0]['ports']) == ["sprout.zip", "2048plus.zip"]
+
+
+def test_discover_date_fields(online_hm, few, ports_json_data):
+    ## A porter's (or any) ports newest first: "added" / "updated" sort by the port's dates.
+    write_trends(online_hm, TRENDS, [
+        {"id": "added", "name": "Newest", "description": "", "field": "added"},
+        {"id": "updated", "name": "Updated", "description": "", "field": "updated", "filters": ["platformer"]}])
+    shelves = {shelf['id']: list(shelf['ports']) for shelf in online_hm.discover_shelves()}
+    dates = {name: port['source'] for name, port in ports_json_data['ports'].items()}
+    assert shelves['added'] == sorted(shelves['added'], key=lambda name: dates[name]['date_added'], reverse=True)
+    assert set(shelves['updated']) == {"sprout.zip", "100liljumps.zip"}
+    assert shelves['updated'] == sorted(shelves['updated'], key=lambda name: dates[name]['date_updated'], reverse=True)

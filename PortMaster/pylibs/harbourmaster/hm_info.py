@@ -82,6 +82,8 @@ def clean_ports_info(data):
 
 ## The numbers port_trends.json gives each port (see PortMaster-Info's tools/port_trends.py).
 PORT_TREND_FIELDS = ('d7', 'd30', 'total', 'trend', 'new')
+## What a shelf can rank by: those, or the port's own dates (newest first).
+SHELF_FIELDS = PORT_TREND_FIELDS + ('added', 'updated')
 
 
 def clean_port_trends(data):
@@ -93,14 +95,23 @@ def clean_port_trends(data):
     if not isinstance(data, dict):
         return result
 
-    ## The Discover screen's shelves: {"id", "name", "description", "field", "filters"}.
+    ## The Discover screen's shelves: {"id", "name", "description", "field", "filters"}, or with "ports" (in order)
+    ## instead of a field for a hand-made one.
     if isinstance(data.get("shelves"), list):
         for shelf in data["shelves"]:
             if not isinstance(shelf, dict):
                 continue
 
             name, field, filters = shelf.get("name"), shelf.get("field"), shelf.get("filters", [])
-            if not isinstance(name, str) or name.strip() == "" or field not in PORT_TREND_FIELDS:
+            ## A hand-made shelf (Port of the Month, seasonal ones) lists its ports, in order, instead of a field.
+            ports = shelf.get("ports")
+            if isinstance(ports, list):
+                ports = [name_cleaner(port) for port in ports if _is_port_name(port)]
+                field = None
+            else:
+                ports = None
+
+            if not isinstance(name, str) or name.strip() == "" or (ports is None and field not in SHELF_FIELDS):
                 continue
 
             if not isinstance(filters, list) or not all(isinstance(value, str) and value for value in filters):
@@ -115,6 +126,8 @@ def clean_port_trends(data):
                 "field": field,
                 "filters": list(filters),
                 })
+            if ports is not None:
+                result["shelves"][-1]["ports"] = ports
 
     try:
         result["as_of"] = datetime.date.fromisoformat(data.get("as_of"))
