@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 # System imports
+import copy
 import pathlib
 import re
 
@@ -48,6 +49,12 @@ PORT_INFO_OPTIONAL_ROOT_ATTRS = [
     'source',
     ]
 
+
+## The attrs a port's zip decides, not its source's ports.json (port_info_metadata_update): PortMaster-New only
+## rebuilds a port's zip when runtime, arch or reqs change (PortMaster-New PR #2703), and image names files in the
+## zip. avail is worked out by PortMaster-New for its ports.json; it isn't the port's own.
+PORT_INFO_BUILD_ATTRS = ('runtime', 'arch', 'reqs', 'image')
+PORT_INFO_SERVER_ATTRS = ('avail', )
 
 PORT_INFO_LIST_ATTRS = ('genres', 'porter', 'runtime', 'reqs', 'arch')
 PORT_INFO_TEXT_ATTRS = ('title', 'desc', 'inst', 'min_glibc')
@@ -465,7 +472,28 @@ def port_info_merge(port_info, other):
     return port_info
 
 
+def port_info_metadata_update(port_info, source_info):
+    """
+    Puts a port's metadata from its source's ports.json (title, description, instructions, genres, porters, ready
+    to run ...) over port_info, the port.json in its zip. PortMaster-New updates a port's ports.json entry without
+    rebuilding its zip when only the metadata changes, so the zip's port.json can be older. What the zip decides
+    (PORT_INFO_BUILD_ATTRS) stays as it is.
+    """
+    source_attr = source_info.get('attr') if isinstance(source_info, dict) else None
+    if not isinstance(source_attr, dict) or not isinstance(port_info.get('attr'), dict):
+        return port_info
+
+    for key, value in source_attr.items():
+        if key in PORT_INFO_BUILD_ATTRS or key in PORT_INFO_SERVER_ATTRS or value is None:
+            continue
+
+        port_info['attr'][key] = copy.deepcopy(value)
+
+    return port_info
+
+
 __all__ = (
     'port_info_load',
     'port_info_merge',
+    'port_info_metadata_update',
     )

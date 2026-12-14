@@ -634,3 +634,65 @@ def test_not_a_zip_is_a_plain_error(hm, tmp_path, callback):
     assert failure_reasons(callback) == ["Installation failed: This is not a valid zip file."]
     assert hm.last_install_error == "This is not a valid zip file."
     assert records and all(record["exception"] is None for record in records)
+
+
+################################################################################
+## Metadata: a source's ports.json over the zip's port.json (PortMaster-New updates ports.json without
+## rebuilding a port when only its metadata changes, PR #2703, so the zip's port.json can be older).
+def installed_port_json(hm_dirs, port_dir):
+    return json.loads((hm_dirs['ports_dir'] / port_dir / "port.json").read_text())
+
+
+def test_source_install_takes_the_newer_metadata(online_hm, hm_dirs, ports_json_data):
+    ## The test source's zips carry a generic port.json ("A port for testing.", puzzle, tester).
+    assert online_hm.install_port("sprout.zip") == 0
+
+    attr = installed_port_json(hm_dirs, "sprout")['attr']
+    source = ports_json_data['ports']['sprout.zip']['attr']
+    assert attr['desc'] == source['desc'] != "A port for testing."
+    assert attr['genres'] == source['genres'] == ["platformer"]
+    assert attr['porter'] == source['porter'] == ["Fraxinus88"]
+    ## What the zip decides stays the zip's.
+    assert attr['arch'] == ["aarch64"]
+    assert 'avail' not in attr
+
+
+def test_local_install_keeps_its_port_json(hm, hm_dirs, tmp_path):
+    files = basic_port_files(desc="From the zip.", genres=["rpg"])
+    assert hm.install_port(str(write_port_zip(tmp_path / "testport.zip", files))) == 0
+
+    attr = installed_port_json(hm_dirs, "testport")['attr']
+    assert (attr['desc'], attr['genres']) == ("From the zip.", ["rpg"])
+
+
+def test_port_info_metadata_update():
+    from harbourmaster.info import port_info_load, port_info_metadata_update
+
+    port = port_info_load({"name": "a.zip", "items": ["A.sh"], "attr": {
+        "title": "Old", "desc": "Old desc", "genres": ["rpg"], "runtime": ["mono"], "arch": ["aarch64"],
+        "reqs": ["power"], "image": {"screenshot": "screenshot.png"}, "rtr": False}})
+    source = {"attr": {
+        "title": "New", "desc": "New desc", "desc_md": "**New**", "genres": ["action", "rpg"], "rtr": True,
+        "runtime": ["dotnet"], "arch": ["x86_64"], "reqs": [], "image": {"screenshot": "screenshot.jpg"},
+        "avail": ["rg35xx:ALL"], "inst": None}}
+    port_info_metadata_update(port, source)
+
+    attr = port['attr']
+    assert (attr['title'], attr['desc'], attr['desc_md'], attr['genres'], attr['rtr']) == (
+        "New", "New desc", "**New**", ["action", "rpg"], True)
+    ## The build's, the zip's files and the server's own stay out; None doesn't wipe a value.
+    assert (attr['runtime'], attr['arch'], attr['reqs'], attr['image']) == (
+        ["mono"], ["aarch64"], ["power"], {"screenshot": "screenshot.png"})
+    assert 'avail' not in attr and attr['inst'] == ""
+
+    ## A copy, not the source's own lists.
+    source['attr']['genres'].append("puzzle")
+    assert attr['genres'] == ["action", "rpg"]
+
+
+@pytest.mark.parametrize("source", [None, {}, {"attr": "x"}, {"attr": None}, "text"])
+def test_port_info_metadata_update_bad_source(source):
+    from harbourmaster.info import port_info_load, port_info_metadata_update
+
+    port = port_info_load({"name": "a.zip", "items": ["A.sh"], "attr": {"title": "Old"}})
+    assert port_info_metadata_update(port, source)['attr']['title'] == "Old"
