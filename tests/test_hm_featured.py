@@ -214,3 +214,39 @@ def test_featured_ports_without_charts(online_hm, few):
 
 def test_featured_ports_no_ports(hm):
     assert hm.featured_ports() == []
+
+
+################################################################################
+## Hand-made shelves (Port of the Month, seasonal): a list of ports, in order
+def test_clean_port_trends_hand_made_shelf():
+    result = hm_info.clean_port_trends({"shelves": [
+        {"id": "potm", "name": "Port of the Month", "description": "Picks", "ports": ["Sprout.zip", 5, "", "rota.zip"]},
+        {"id": "bad", "name": "No field, no ports"},
+        ]})
+    assert result["shelves"] == [{"id": "potm", "name": "Port of the Month", "description": "Picks",
+                                  "field": None, "filters": [], "ports": ["sprout.zip", "rota.zip"]}]
+
+
+def test_discover_hand_made_shelf(online_hm, few):
+    write_trends(online_hm, TRENDS, [
+        {"id": "potm", "name": "Port of the Month", "description": "x", "ports": ["2048plus.zip", "sprout.zip", "missing.zip", "100liljumps.zip"]},
+        ] + SHELVES)
+    shelves = online_hm.discover_shelves()
+    assert shelves[0]['id'] == "potm"
+    assert (shelves[0]['name'], shelves[0]['description']) == ("Port of the Month", "PortMaster's Port of the Month picks, newest first.")
+    ## In its own order, not ranked; unknown ports left out.
+    assert list(shelves[0]['ports']) == ["2048plus.zip", "sprout.zip", "100liljumps.zip"]
+
+    ## The Ready to Run choice and what the device can run apply too.
+    assert list(online_hm.discover_shelves('rtr')[0]['ports']) == ["2048plus.zip", "100liljumps.zip"]
+    online_hm.device['capabilities'] = ["x86_64"]
+    online_hm._port_attrs_updated = True
+    assert list(online_hm.discover_shelves()[0]['ports']) == ["2048plus.zip"]
+
+
+def test_hand_made_shelf_in_featured_ports(online_hm, few):
+    write_trends(online_hm, TRENDS, [
+        {"id": "christmas", "name": "Christmas", "description": "x", "ports": ["sprout.zip", "2048plus.zip"]}] + SHELVES)
+    items = online_hm.featured_ports()
+    assert items[0]['name'] == "Christmas" and items[0]['type'] == "ports"
+    assert list(items[0]['ports']) == ["sprout.zip", "2048plus.zip"]

@@ -42,6 +42,9 @@ def discover_shelf_text(shelf):
         'all-time': (_("All-Time Top"), _("The most downloaded ports ever.")),
         'added':    (_("Recently Added"), _("The newest ports.")),
         'updated':  (_("Recently Updated"), _("Ports with a new version.")),
+        'potm':     (_("Port of the Month"), _("PortMaster's Port of the Month picks, newest first.")),
+        'halloween': (_("Halloween"), _("Spooky ports for Halloween.")),
+        'christmas': (_("Christmas"), _("Festive ports for the holidays.")),
         }
     genres = {
         'action': _("Action"), 'adventure': _("Adventure"), 'arcade': _("Arcade"), 'casino/card': _("Casino/Card"),
@@ -146,6 +149,21 @@ class FeaturedMixin:
         extra = DISCOVER_MODES.get(mode, [])
         results = []
         for shelf in shelves:
+            if shelf.get('ports') is not None:
+                ## Hand-made: its ports in its order, the ones this device can run (and the Ready to Run choice).
+                runnable = set(self.list_ports_names_new(shelf['filters'] + extra))
+                ports = {}
+                for port_name in shelf['ports']:
+                    port_info = self.port_info(port_name) if port_name in runnable else None
+                    if port_info is not None:
+                        ports[port_info['name']] = port_info
+
+                if len(ports) >= DISCOVER_SHELF_MIN:
+                    name, description = discover_shelf_text(shelf)
+                    results.append({'id': shelf['id'], 'name': name, 'description': description, 'ports': ports})
+
+                continue
+
             ranked = []
             for port_name in self.list_ports_names_new(shelf['filters'] + extra):
                 port_info = self.port_info(port_name)

@@ -650,6 +650,7 @@ TRENDS = {"version": 1, "as_of": "2026-12-13", "ports": {
     "2048plus.zip": {"d7": 50, "d30": 200, "total": 5000, "new": 12.5}},
     "shelves": [
         {"id": "trending", "name": "Trending", "description": "Up", "field": "trend"},
+        {"id": "potm", "name": "Port of the Month", "description": "Picks", "ports": ["2048plus.zip", "sprout.zip"]},
         {"id": "genre-platformer", "name": "Platformers", "description": "", "field": "d30", "filters": ["platformer", "!rtr"]}]}
 
 

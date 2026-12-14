@@ -75,93 +75,111 @@
   "Ports with a new version.": [
     "pylibs/harbourmaster/hm_featured.py:44"
   ],
+  "Port of the Month": [
+    "pylibs/harbourmaster/hm_featured.py:45"
+  ],
+  "PortMaster's Port of the Month picks, newest first.": [
+    "pylibs/harbourmaster/hm_featured.py:45"
+  ],
+  "Halloween": [
+    "pylibs/harbourmaster/hm_featured.py:46"
+  ],
+  "Spooky ports for Halloween.": [
+    "pylibs/harbourmaster/hm_featured.py:46"
+  ],
+  "Christmas": [
+    "pylibs/harbourmaster/hm_featured.py:47"
+  ],
+  "Festive ports for the holidays.": [
+    "pylibs/harbourmaster/hm_featured.py:47"
+  ],
   "Action": [
-    "pylibs/harbourmaster/hm_featured.py:47",
+    "pylibs/harbourmaster/hm_featured.py:50",
     "pylibs/pugwash/scenes/filters.py:51"
   ],
   "Adventure": [
-    "pylibs/harbourmaster/hm_featured.py:47",
+    "pylibs/harbourmaster/hm_featured.py:50",
     "pylibs/pugwash/scenes/filters.py:52"
   ],
   "Arcade": [
-    "pylibs/harbourmaster/hm_featured.py:47",
+    "pylibs/harbourmaster/hm_featured.py:50",
     "pylibs/pugwash/scenes/filters.py:53"
   ],
   "Casino/Card": [
-    "pylibs/harbourmaster/hm_featured.py:47",
+    "pylibs/harbourmaster/hm_featured.py:50",
     "pylibs/pugwash/scenes/filters.py:54"
   ],
   "First Person Shooter": [
-    "pylibs/harbourmaster/hm_featured.py:48",
+    "pylibs/harbourmaster/hm_featured.py:51",
     "pylibs/pugwash/scenes/filters.py:55"
   ],
   "Platformer": [
-    "pylibs/harbourmaster/hm_featured.py:48",
+    "pylibs/harbourmaster/hm_featured.py:51",
     "pylibs/pugwash/scenes/filters.py:56"
   ],
   "Puzzle": [
-    "pylibs/harbourmaster/hm_featured.py:48",
+    "pylibs/harbourmaster/hm_featured.py:51",
     "pylibs/pugwash/scenes/filters.py:57"
   ],
   "Racing": [
-    "pylibs/harbourmaster/hm_featured.py:48",
+    "pylibs/harbourmaster/hm_featured.py:51",
     "pylibs/pugwash/scenes/filters.py:58"
   ],
   "Rhythm": [
-    "pylibs/harbourmaster/hm_featured.py:49",
+    "pylibs/harbourmaster/hm_featured.py:52",
     "pylibs/pugwash/scenes/filters.py:59"
   ],
   "Role Playing Game": [
-    "pylibs/harbourmaster/hm_featured.py:49",
+    "pylibs/harbourmaster/hm_featured.py:52",
     "pylibs/pugwash/scenes/filters.py:60"
   ],
   "Simulation": [
-    "pylibs/harbourmaster/hm_featured.py:49",
+    "pylibs/harbourmaster/hm_featured.py:52",
     "pylibs/pugwash/scenes/filters.py:61"
   ],
   "Sports": [
-    "pylibs/harbourmaster/hm_featured.py:49",
+    "pylibs/harbourmaster/hm_featured.py:52",
     "pylibs/pugwash/scenes/filters.py:62"
   ],
   "Strategy": [
-    "pylibs/harbourmaster/hm_featured.py:50",
+    "pylibs/harbourmaster/hm_featured.py:53",
     "pylibs/pugwash/scenes/filters.py:63"
   ],
   "Visual Novel": [
-    "pylibs/harbourmaster/hm_featured.py:50",
+    "pylibs/harbourmaster/hm_featured.py:53",
     "pylibs/pugwash/scenes/filters.py:64"
   ],
   "The most downloaded {genre} ports.": [
-    "pylibs/harbourmaster/hm_featured.py:58"
+    "pylibs/harbourmaster/hm_featured.py:61"
   ],
   "Genres": [
-    "pylibs/harbourmaster/hm_featured.py:98"
+    "pylibs/harbourmaster/hm_featured.py:101"
   ],
   "The most downloaded ports in each genre.": [
-    "pylibs/harbourmaster/hm_featured.py:99"
+    "pylibs/harbourmaster/hm_featured.py:102"
   ],
   "Download validation failed.": [
-    "pylibs/harbourmaster/hm_info.py:228",
-    "pylibs/harbourmaster/hm_info.py:250",
+    "pylibs/harbourmaster/hm_info.py:239",
+    "pylibs/harbourmaster/hm_info.py:261",
     "pylibs/harbourmaster/util/net.py:148"
   ],
   "Unable to download file.": [
-    "pylibs/harbourmaster/hm_info.py:245"
+    "pylibs/harbourmaster/hm_info.py:256"
   ],
   "Loading Info.": [
-    "pylibs/harbourmaster/hm_info.py:260"
+    "pylibs/harbourmaster/hm_info.py:271"
   ],
   "Fetching latest ports info data.": [
-    "pylibs/harbourmaster/hm_info.py:281"
+    "pylibs/harbourmaster/hm_info.py:292"
   ],
   "Fetching latest porters info.": [
-    "pylibs/harbourmaster/hm_info.py:285"
+    "pylibs/harbourmaster/hm_info.py:296"
   ],
   "Fetching latest port stats.": [
-    "pylibs/harbourmaster/hm_info.py:289"
+    "pylibs/harbourmaster/hm_info.py:300"
   ],
   "Fetching latest port trends.": [
-    "pylibs/harbourmaster/hm_info.py:293"
+    "pylibs/harbourmaster/hm_info.py:304"
   ],
   "Installing Theme {download_name}.": [
     "pylibs/harbourmaster/hm_install.py:57"
