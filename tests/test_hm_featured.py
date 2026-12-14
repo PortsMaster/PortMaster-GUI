@@ -263,3 +263,15 @@ def test_hand_made_shelf_in_featured_ports(online_hm, few):
     items = online_hm.featured_ports()
     assert items[0]['name'] == "Christmas" and items[0]['type'] == "ports"
     assert list(items[0]['ports']) == ["sprout.zip", "2048plus.zip"]
+
+
+def test_discover_date_fields(online_hm, few, ports_json_data):
+    ## A porter's (or any) ports newest first: "added" / "updated" sort by the port's dates.
+    write_trends(online_hm, TRENDS, [
+        {"id": "added", "name": "Newest", "description": "", "field": "added"},
+        {"id": "updated", "name": "Updated", "description": "", "field": "updated", "filters": ["platformer"]}])
+    shelves = {shelf['id']: list(shelf['ports']) for shelf in online_hm.discover_shelves()}
+    dates = {name: port['source'] for name, port in ports_json_data['ports'].items()}
+    assert shelves['added'] == sorted(shelves['added'], key=lambda name: dates[name]['date_added'], reverse=True)
+    assert set(shelves['updated']) == {"sprout.zip", "100liljumps.zip"}
+    assert shelves['updated'] == sorted(shelves['updated'], key=lambda name: dates[name]['date_updated'], reverse=True)

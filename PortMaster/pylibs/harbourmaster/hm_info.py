@@ -82,6 +82,8 @@ def clean_ports_info(data):
 
 ## The numbers port_trends.json gives each port (see PortMaster-Info's tools/port_trends.py).
 PORT_TREND_FIELDS = ('d7', 'd30', 'total', 'trend', 'new')
+## What a shelf can rank by: those, or the port's own dates (newest first).
+SHELF_FIELDS = PORT_TREND_FIELDS + ('added', 'updated')
 
 
 def clean_port_trends(data):
@@ -109,7 +111,7 @@ def clean_port_trends(data):
             else:
                 ports = None
 
-            if not isinstance(name, str) or name.strip() == "" or (ports is None and field not in PORT_TREND_FIELDS):
+            if not isinstance(name, str) or name.strip() == "" or (ports is None and field not in SHELF_FIELDS):
                 continue
 
             if not isinstance(filters, list) or not all(isinstance(value, str) and value for value in filters):
