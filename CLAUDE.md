@@ -61,6 +61,8 @@ The startup warning goes by that firmware name (`device_info()['name']`, CFW_NAM
 
 Installing is covered in `test_install.py` (bad data, layouts, rollback, runtimes, URLs, themes, artwork), `test_fifo_install.py` (fifo_control installs must always answer `OKAY`/`FAIL`, never stay on `WAIT`) and `test_gui_commands.py`.
 
+A port installed from a source gets its metadata (title, description, genres, porters ...) from the source's `ports.json`, over the zip's own `port.json`, which can be older: PortMaster-New updates metadata without rebuilding a port (its PR #2703). What the zip decides (`runtime`, `arch`, `reqs`, `image`: `info.PORT_INFO_BUILD_ATTRS`) stays; local files and URLs keep their `port.json` (`info.port_info_metadata_update`).
+
 Port info comes from hand-written files, so `info.port_info_load` (port.json and ports.json entries) and `hm_info.clean_ports_info` (ports_info.json) hand back the types everything else expects, dropping what they can't use. `tests/test_fuzz_port_json.py` fuzzes them through startup, sources, zip installs, ports_info.json/script signatures, the CLI and the GUI screens: nothing may raise, and no delete or write may leave the test's tmp dir. A short fixed-seed run is part of the suite; `PM_FUZZ_N=20000 PM_FUZZ_SEED=<n>` runs a long one.
 
 Guard tests for restructuring:

@@ -12,7 +12,7 @@ from loguru import logger
 from .console import cprint
 from .config import HM_ACCEPTABLE_NON_BASH_TOP_LEVEL_FILES
 from .util import HarbourException, add_dict_list_unique, add_list_unique, add_pm_signature, get_dict_list, get_path_fs, hash_file, name_cleaner, runtime_nicename
-from .info import is_safe_port_item, port_info_load, port_info_merge
+from .info import is_safe_port_item, port_info_load, port_info_merge, port_info_metadata_update
 from .source import raw_download
 from .captain import check_port
 
@@ -195,11 +195,15 @@ class InstallMixin:
             elif undo_file.is_dir():
                 shutil.rmtree(undo_file)
 
-    def _install_port(self, download_info, do_delete=False):
+    def _install_port(self, download_info, do_delete=False, metadata=None):
         """
         Installs a port.
 
         We collect a list of top level scripts/directories, this is added to the port.json file.
+
+        metadata: the port's entry in its source's ports.json, when it was installed from a source: its title,
+        description, genres ... go over the zip's own port.json, which can be older (port_info_metadata_update).
+        Local files and URLs (autoinstall, harbourmaster install <url>) keep their port.json as it is.
         """
         undo_data = []
         is_successs = False
@@ -301,6 +305,9 @@ class InstallMixin:
             # print(f"Download Info: {download_info}")
 
             port_info_merge(port_info, download_info)
+
+            if metadata is not None:
+                port_info_metadata_update(port_info, metadata)
 
             ## These two are always overriden.
             port_info['name'] = name_cleaner(download_info['zip_file'].name)
@@ -525,7 +532,7 @@ class InstallMixin:
                 elif source.clean_name(port_name) == 'portmaster.zip':
                     return self._install_portmaster(download_info, do_delete=True)
 
-                return self._install_port(download_info, do_delete=True)
+                return self._install_port(download_info, do_delete=True, metadata=source.port_info(source.clean_name(port_name)))
 
         self.callback.message_box(_("Unable to find a source for {port_name}").format(port_name=port_name))
 
