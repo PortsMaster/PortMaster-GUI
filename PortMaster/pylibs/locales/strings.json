@@ -25,138 +25,166 @@
     "pylibs/harbourmaster/harbour.py:208"
   ],
   "Trending": [
-    "pylibs/harbourmaster/hm_featured.py:37",
+    "pylibs/harbourmaster/hm_featured.py:57",
     "pylibs/pugwash/scenes/filters.py:47"
   ],
   "Top trending ports in the last 7 days.": [
-    "pylibs/harbourmaster/hm_featured.py:37"
+    "pylibs/harbourmaster/hm_featured.py:57"
   ],
   "New & Popular": [
-    "pylibs/harbourmaster/hm_featured.py:38"
+    "pylibs/harbourmaster/hm_featured.py:58"
   ],
-  "The most downloaded new ports.": [
-    "pylibs/harbourmaster/hm_featured.py:38"
-  ],
-  "Popular This Week": [
-    "pylibs/harbourmaster/hm_featured.py:39"
-  ],
-  "The most downloaded ports in the last 7 days.": [
-    "pylibs/harbourmaster/hm_featured.py:39"
+  "The most downloaded new ports from the last 45 days.": [
+    "pylibs/harbourmaster/hm_featured.py:58"
   ],
   "Top This Month": [
-    "pylibs/harbourmaster/hm_featured.py:40"
+    "pylibs/harbourmaster/hm_featured.py:59"
   ],
   "The most downloaded ports in the last 30 days.": [
-    "pylibs/harbourmaster/hm_featured.py:40"
+    "pylibs/harbourmaster/hm_featured.py:59"
   ],
   "Top Ready to Run": [
-    "pylibs/harbourmaster/hm_featured.py:41"
+    "pylibs/harbourmaster/hm_featured.py:60"
   ],
   "Popular ports that need no game files.": [
-    "pylibs/harbourmaster/hm_featured.py:41"
+    "pylibs/harbourmaster/hm_featured.py:60"
   ],
   "All-Time Top": [
-    "pylibs/harbourmaster/hm_featured.py:42"
+    "pylibs/harbourmaster/hm_featured.py:61"
   ],
   "The most downloaded ports ever.": [
-    "pylibs/harbourmaster/hm_featured.py:42"
+    "pylibs/harbourmaster/hm_featured.py:61"
   ],
   "Recently Added": [
-    "pylibs/harbourmaster/hm_featured.py:43",
+    "pylibs/harbourmaster/hm_featured.py:62",
     "pylibs/pugwash/scenes/filters.py:44"
   ],
   "The newest ports.": [
-    "pylibs/harbourmaster/hm_featured.py:43"
+    "pylibs/harbourmaster/hm_featured.py:62"
   ],
   "Recently Updated": [
-    "pylibs/harbourmaster/hm_featured.py:44",
+    "pylibs/harbourmaster/hm_featured.py:63",
     "pylibs/pugwash/scenes/filters.py:45"
   ],
   "Ports with a new version.": [
-    "pylibs/harbourmaster/hm_featured.py:44"
+    "pylibs/harbourmaster/hm_featured.py:63"
   ],
   "Port of the Month": [
-    "pylibs/harbourmaster/hm_featured.py:45"
+    "pylibs/harbourmaster/hm_featured.py:64"
   ],
   "PortMaster's Port of the Month picks, newest first.": [
-    "pylibs/harbourmaster/hm_featured.py:45"
+    "pylibs/harbourmaster/hm_featured.py:64"
   ],
   "Halloween": [
-    "pylibs/harbourmaster/hm_featured.py:46"
+    "pylibs/harbourmaster/hm_featured.py:65"
   ],
   "Spooky ports for Halloween.": [
-    "pylibs/harbourmaster/hm_featured.py:46"
+    "pylibs/harbourmaster/hm_featured.py:65"
   ],
   "Christmas": [
-    "pylibs/harbourmaster/hm_featured.py:47"
+    "pylibs/harbourmaster/hm_featured.py:66"
   ],
   "Festive ports for the holidays.": [
-    "pylibs/harbourmaster/hm_featured.py:47"
+    "pylibs/harbourmaster/hm_featured.py:66"
   ],
   "Action": [
-    "pylibs/harbourmaster/hm_featured.py:50",
+    "pylibs/harbourmaster/hm_featured.py:67",
     "pylibs/pugwash/scenes/filters.py:51"
   ],
-  "Adventure": [
-    "pylibs/harbourmaster/hm_featured.py:50",
-    "pylibs/pugwash/scenes/filters.py:52"
+  "The most downloaded action games in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:67"
+  ],
+  "Platformers": [
+    "pylibs/harbourmaster/hm_featured.py:68"
+  ],
+  "The most downloaded platformers in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:68"
   ],
   "Arcade": [
-    "pylibs/harbourmaster/hm_featured.py:50",
+    "pylibs/harbourmaster/hm_featured.py:69",
     "pylibs/pugwash/scenes/filters.py:53"
   ],
-  "Casino/Card": [
-    "pylibs/harbourmaster/hm_featured.py:50",
-    "pylibs/pugwash/scenes/filters.py:54"
+  "The most downloaded arcade games in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:69"
   ],
-  "First Person Shooter": [
-    "pylibs/harbourmaster/hm_featured.py:51",
-    "pylibs/pugwash/scenes/filters.py:55"
+  "Adventure": [
+    "pylibs/harbourmaster/hm_featured.py:70",
+    "pylibs/pugwash/scenes/filters.py:52"
   ],
-  "Platformer": [
-    "pylibs/harbourmaster/hm_featured.py:51",
-    "pylibs/pugwash/scenes/filters.py:56"
+  "The most downloaded adventures in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:70"
   ],
   "Puzzle": [
-    "pylibs/harbourmaster/hm_featured.py:51",
+    "pylibs/harbourmaster/hm_featured.py:71",
     "pylibs/pugwash/scenes/filters.py:57"
   ],
-  "Racing": [
-    "pylibs/harbourmaster/hm_featured.py:51",
-    "pylibs/pugwash/scenes/filters.py:58"
+  "The most downloaded puzzle games in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:71"
   ],
-  "Rhythm": [
-    "pylibs/harbourmaster/hm_featured.py:52",
-    "pylibs/pugwash/scenes/filters.py:59"
+  "RPGs": [
+    "pylibs/harbourmaster/hm_featured.py:72"
   ],
-  "Role Playing Game": [
-    "pylibs/harbourmaster/hm_featured.py:52",
-    "pylibs/pugwash/scenes/filters.py:60"
-  ],
-  "Simulation": [
-    "pylibs/harbourmaster/hm_featured.py:52",
-    "pylibs/pugwash/scenes/filters.py:61"
-  ],
-  "Sports": [
-    "pylibs/harbourmaster/hm_featured.py:52",
-    "pylibs/pugwash/scenes/filters.py:62"
+  "The most downloaded RPGs in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:72"
   ],
   "Strategy": [
-    "pylibs/harbourmaster/hm_featured.py:53",
+    "pylibs/harbourmaster/hm_featured.py:73",
     "pylibs/pugwash/scenes/filters.py:63"
   ],
-  "Visual Novel": [
-    "pylibs/harbourmaster/hm_featured.py:53",
-    "pylibs/pugwash/scenes/filters.py:64"
+  "The most downloaded strategy games in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:73"
   ],
-  "The most downloaded {genre} ports.": [
-    "pylibs/harbourmaster/hm_featured.py:61"
+  "First-Person Shooters": [
+    "pylibs/harbourmaster/hm_featured.py:74"
+  ],
+  "The most downloaded first-person shooters in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:74"
+  ],
+  "Racing": [
+    "pylibs/harbourmaster/hm_featured.py:75",
+    "pylibs/pugwash/scenes/filters.py:58"
+  ],
+  "The most downloaded racing games in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:75"
+  ],
+  "Simulation": [
+    "pylibs/harbourmaster/hm_featured.py:76",
+    "pylibs/pugwash/scenes/filters.py:61"
+  ],
+  "The most downloaded simulation games in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:76"
+  ],
+  "Sports": [
+    "pylibs/harbourmaster/hm_featured.py:77",
+    "pylibs/pugwash/scenes/filters.py:62"
+  ],
+  "The most downloaded sports games in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:77"
+  ],
+  "Visual Novels": [
+    "pylibs/harbourmaster/hm_featured.py:78"
+  ],
+  "The most downloaded visual novels in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:78"
+  ],
+  "Cards & Casino": [
+    "pylibs/harbourmaster/hm_featured.py:79"
+  ],
+  "The most downloaded card and casino games in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:79"
+  ],
+  "Rhythm": [
+    "pylibs/harbourmaster/hm_featured.py:80",
+    "pylibs/pugwash/scenes/filters.py:59"
+  ],
+  "The most downloaded rhythm games in the last 30 days.": [
+    "pylibs/harbourmaster/hm_featured.py:80"
   ],
   "Genres": [
-    "pylibs/harbourmaster/hm_featured.py:101"
+    "pylibs/harbourmaster/hm_featured.py:125"
   ],
   "The most downloaded ports in each genre.": [
-    "pylibs/harbourmaster/hm_featured.py:102"
+    "pylibs/harbourmaster/hm_featured.py:126"
   ],
   "Download validation failed.": [
     "pylibs/harbourmaster/hm_info.py:239",
@@ -637,6 +665,21 @@
   ],
   "Downloads This Month": [
     "pylibs/pugwash/scenes/filters.py:48"
+  ],
+  "Casino/Card": [
+    "pylibs/pugwash/scenes/filters.py:54"
+  ],
+  "First Person Shooter": [
+    "pylibs/pugwash/scenes/filters.py:55"
+  ],
+  "Platformer": [
+    "pylibs/pugwash/scenes/filters.py:56"
+  ],
+  "Role Playing Game": [
+    "pylibs/pugwash/scenes/filters.py:60"
+  ],
+  "Visual Novel": [
+    "pylibs/pugwash/scenes/filters.py:64"
   ],
   "Other": [
     "pylibs/pugwash/scenes/filters.py:65"

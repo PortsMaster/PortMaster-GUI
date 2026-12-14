@@ -28,39 +28,63 @@ DISCOVER_MODES = {
     }
 
 
+## The built-in shelves' genres (when there are no charts), with PortMaster-Info's default names and descriptions.
+DISCOVER_GENRES = {
+    'action': ("Action", "The most downloaded action games in the last 30 days."),
+    'platformer': ("Platformers", "The most downloaded platformers in the last 30 days."),
+    'arcade': ("Arcade", "The most downloaded arcade games in the last 30 days."),
+    'adventure': ("Adventure", "The most downloaded adventures in the last 30 days."),
+    'puzzle': ("Puzzle", "The most downloaded puzzle games in the last 30 days."),
+    'rpg': ("RPGs", "The most downloaded RPGs in the last 30 days."),
+    'strategy': ("Strategy", "The most downloaded strategy games in the last 30 days."),
+    'fps': ("First-Person Shooters", "The most downloaded first-person shooters in the last 30 days."),
+    'racing': ("Racing", "The most downloaded racing games in the last 30 days."),
+    'simulation': ("Simulation", "The most downloaded simulation games in the last 30 days."),
+    'sports': ("Sports", "The most downloaded sports games in the last 30 days."),
+    'visual novel': ("Visual Novels", "The most downloaded visual novels in the last 30 days."),
+    'casino/card': ("Cards & Casino", "The most downloaded card and casino games in the last 30 days."),
+    'rhythm': ("Rhythm", "The most downloaded rhythm games in the last 30 days."),
+    }
+
+
+def _discover_strings():
+    """
+    Never called: the English text of PortMaster-Info's default shelves (discover/shelves.json and its hand-made
+    shelves) and the built-in ones, so tools/i18n.py puts them up for translation. discover_shelf_text translates a
+    shelf's text when it's one of these; text edited in PortMaster-Info is shown as it is.
+    """
+    return (
+        _("Trending"), _("Top trending ports in the last 7 days."),
+        _("New & Popular"), _("The most downloaded new ports from the last 45 days."),
+        _("Top This Month"), _("The most downloaded ports in the last 30 days."),
+        _("Top Ready to Run"), _("Popular ports that need no game files."),
+        _("All-Time Top"), _("The most downloaded ports ever."),
+        _("Recently Added"), _("The newest ports."),
+        _("Recently Updated"), _("Ports with a new version."),
+        _("Port of the Month"), _("PortMaster's Port of the Month picks, newest first."),
+        _("Halloween"), _("Spooky ports for Halloween."),
+        _("Christmas"), _("Festive ports for the holidays."),
+        _("Action"), _("The most downloaded action games in the last 30 days."),
+        _("Platformers"), _("The most downloaded platformers in the last 30 days."),
+        _("Arcade"), _("The most downloaded arcade games in the last 30 days."),
+        _("Adventure"), _("The most downloaded adventures in the last 30 days."),
+        _("Puzzle"), _("The most downloaded puzzle games in the last 30 days."),
+        _("RPGs"), _("The most downloaded RPGs in the last 30 days."),
+        _("Strategy"), _("The most downloaded strategy games in the last 30 days."),
+        _("First-Person Shooters"), _("The most downloaded first-person shooters in the last 30 days."),
+        _("Racing"), _("The most downloaded racing games in the last 30 days."),
+        _("Simulation"), _("The most downloaded simulation games in the last 30 days."),
+        _("Sports"), _("The most downloaded sports games in the last 30 days."),
+        _("Visual Novels"), _("The most downloaded visual novels in the last 30 days."),
+        _("Cards & Casino"), _("The most downloaded card and casino games in the last 30 days."),
+        _("Rhythm"), _("The most downloaded rhythm games in the last 30 days."),
+        )
+
+
 def discover_shelf_text(shelf):
-    """
-    A shelf's name and description in the user's language: PortMaster-Info's shelves are in English, so the ones
-    PortMaster knows (by id) are translated here; others are shown as they come.
-    """
-    known = {
-        'trending': (_("Trending"), _("Top trending ports in the last 7 days.")),
-        'new':      (_("New & Popular"), _("The most downloaded new ports.")),
-        'week':     (_("Popular This Week"), _("The most downloaded ports in the last 7 days.")),
-        'month':    (_("Top This Month"), _("The most downloaded ports in the last 30 days.")),
-        'rtr':      (_("Top Ready to Run"), _("Popular ports that need no game files.")),
-        'all-time': (_("All-Time Top"), _("The most downloaded ports ever.")),
-        'added':    (_("Recently Added"), _("The newest ports.")),
-        'updated':  (_("Recently Updated"), _("Ports with a new version.")),
-        'potm':     (_("Port of the Month"), _("PortMaster's Port of the Month picks, newest first.")),
-        'halloween': (_("Halloween"), _("Spooky ports for Halloween.")),
-        'christmas': (_("Christmas"), _("Festive ports for the holidays.")),
-        }
-    genres = {
-        'action': _("Action"), 'adventure': _("Adventure"), 'arcade': _("Arcade"), 'casino/card': _("Casino/Card"),
-        'fps': _("First Person Shooter"), 'platformer': _("Platformer"), 'puzzle': _("Puzzle"), 'racing': _("Racing"),
-        'rhythm': _("Rhythm"), 'rpg': _("Role Playing Game"), 'simulation': _("Simulation"), 'sports': _("Sports"),
-        'strategy': _("Strategy"), 'visual novel': _("Visual Novel"),
-        }
-
-    shelf_id = shelf['id']
-    if shelf_id in known:
-        return known[shelf_id]
-
-    if shelf_id.startswith('genre-') and shelf_id[6:] in genres:
-        return genres[shelf_id[6:]], _("The most downloaded {genre} ports.").format(genre=genres[shelf_id[6:]])
-
-    return shelf['name'], shelf['description']
+    """A shelf's name and description in the user's language: translated when PortMaster knows the text
+    (_discover_strings), as PortMaster-Info has it otherwise."""
+    return _(shelf['name']), _(shelf['description'])
 
 
 class FeaturedMixin:
@@ -110,13 +134,12 @@ class FeaturedMixin:
     def _discover_builtin_shelves(self):
         """Shelves for when there's no (fresh) port_trends.json: first run, offline, or the charts job stopped."""
         shelves = [
-            {'id': 'added', 'name': "Recently Added", 'description': "", 'field': 'added', 'filters': []},
-            {'id': 'all-time', 'name': "All-Time Top", 'description': "", 'field': 'downloads', 'filters': []},
-            {'id': 'updated', 'name': "Recently Updated", 'description': "", 'field': 'updated', 'filters': []},
+            {'id': 'added', 'name': "Recently Added", 'description': "The newest ports.", 'field': 'added', 'filters': []},
+            {'id': 'all-time', 'name': "All-Time Top", 'description': "The most downloaded ports ever.", 'field': 'downloads', 'filters': []},
+            {'id': 'updated', 'name': "Recently Updated", 'description': "Ports with a new version.", 'field': 'updated', 'filters': []},
             ]
-        for genre in ('action', 'platformer', 'puzzle', 'rpg', 'arcade', 'adventure', 'strategy', 'fps', 'racing',
-                      'simulation', 'sports', 'visual novel', 'casino/card', 'rhythm'):
-            shelves.append({'id': 'genre-' + genre, 'name': genre, 'description': "", 'field': 'downloads', 'filters': [genre]})
+        for genre, (name, description) in DISCOVER_GENRES.items():
+            shelves.append({'id': 'genre-' + genre, 'name': name, 'description': description, 'field': 'downloads', 'filters': [genre]})
 
         return shelves
 
