@@ -73,7 +73,7 @@ class PortMasterV3(BaseSource):
     def save(self):
         ## The cache first: the source file's version says to read it.
         if self._cache_changed:
-            self._write_json(self._cache_file, self._config.get('data', {}), None)
+            self._write_json(self._cache_file, self._config.get('data', {}), 4)
             self._cache_changed = False
 
         config = {key: value for key, value in self._config.items() if key != 'data'}
