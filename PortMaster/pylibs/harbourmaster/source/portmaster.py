@@ -318,10 +318,11 @@ class PortMasterV3(BaseSource):
             return False
 
         # Find all the current images.
-        images_to_delete = [
+        ## A set: removing each kept image from a list of ~1500 paths took seconds on an H700.
+        images_to_delete = {
             file_name
             for file_name in self._images_dir.iterdir()
-            if file_name.suffix in ('.png', '.jpg')]
+            if file_name.suffix in ('.png', '.jpg')}
 
         # See how many images.xxx.zip files need updating.
         images_zip_threshold = 0
@@ -452,10 +453,11 @@ class PortMasterV3(BaseSource):
                 logger.debug(f"Unable to download {images_url_zip}")
                 return
 
-            images_to_delete = [
+            ## A set: removing each kept image from a list of ~1500 paths took seconds on an H700.
+            images_to_delete = {
                 file_name
                 for file_name in self._images_dir.iterdir()
-                if file_name.suffix in ('.png', '.jpg')]
+                if file_name.suffix in ('.png', '.jpg')}
 
             with zipfile.ZipFile(images_zip, 'r') as zf:
                 for zip_name in zf.namelist():
