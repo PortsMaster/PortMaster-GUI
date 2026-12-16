@@ -696,6 +696,8 @@ class ThemeDownloader(harbourmaster.source.BaseSource):
     ## Matches the cache version written before this stopped being a GitHubRawReleaseV1.
     VERSION = 4
 
+    RELEASE_URL = "https://github.com/PortsMaster/PortMaster-Themes/releases/latest/download/"
+
     DEFAULT_DATA = {
         "prefix": "theme",
         "api": "GitHubRawReleaseV1",
@@ -739,46 +741,71 @@ class ThemeDownloader(harbourmaster.source.BaseSource):
 
         self.hm.callback.message("  - {}".format(_("Fetching latest info")))
 
-        release = net.fetch_json(self._config['url'])
-        if release is None:
+        ## themes.json from the latest release, with the ETag of the last download (a 304 when it's the same), not
+        ## the GitHub API (60 requests an hour per IP address). The theme zips and images are next to it.
+        ## config['url'] (the API) is left for older PortMasters.
+        validators = self._config.get('validators') if self._config.get('version') == self.VERSION else None
+        if not self._config.get('data', {}).get('info'):
+            validators = None
+
+        themes_data, validators = net.fetch_json_if_changed(self.RELEASE_URL + 'themes.json', validators)
+        if themes_data is None:
+            self.load()
             return
 
-        ## The release assets: themes.json, the *.theme.zip files and images.zip(.md5)
-        for asset in release['assets']:
-            self._data[self.clean_name(asset['name'])] = {
-                'name': asset['name'],
-                'size': asset['size'],
-                'url': asset['browser_download_url'],
-                }
+        if themes_data is net.NOT_MODIFIED:
+            self.load()
+            ## Images that failed to download last time.
+            if self._images_md5 is None:
+                self._update_images()
 
-        self._update_themes()
+        else:
+            themes = themes_data.get('themes') if isinstance(themes_data, dict) else None
+            if not isinstance(themes, dict):
+                logger.error(f"Bad themes.json: {themes_data!r:.200}")
+                self.load()
+                return
+
+            for name in ('themes.json', 'images.zip', 'images.zip.md5'):
+                self._data[name] = {'name': name, 'size': 0, 'url': self.RELEASE_URL + name}
+
+            for theme_name, theme_info in themes.items():
+                if isinstance(theme_info, dict) and isinstance(theme_info.get('file'), str):
+                    file_name = theme_info['file']
+                    self._data[self.clean_name(file_name)] = {'name': file_name, 'size': 0, 'url': self.RELEASE_URL + file_name}
+
+            self._info = themes
+            self._config.setdefault('data', {})['info'] = self._info
+            self._update_images()
 
         self._config['version'] = self.VERSION
-        self._config['data']['data'] = self._data
+        self._config.setdefault('data', {})['data'] = self._data
         self._config['data']['info'] = self._info
         self._config['last_checked'] = datetime.datetime.now().isoformat()
+        self._config['validators'] = validators
 
         self.save()
         self._did_update = True
         self.hm.callback.message("  - {}".format(_("Done.")))
 
-    def _update_themes(self):
+    def _update_images(self):
         """
-        Fetch themes.json and, if it changed, the theme preview images.
+        Fetch the theme preview images if they changed.
         """
         self.hm.callback.message("  - {}".format(_("Fetching info")))
 
-        self._config['data']['info'] = net.fetch_json(self._data['themes.json']['url']).get("themes", {})
-        self._info = self._config['data']['info']
-
-        ## Download latest images.zip if needed.
         if 'images.zip' not in self._data:
             return
 
         images_url_md5 = self._data['images.zip.md5']['url']
         images_url_zip = self._data['images.zip']['url']
 
-        images_md5 = net.fetch_text(images_url_md5).strip()
+        images_md5 = net.fetch_text(images_url_md5)
+        if images_md5 is None:
+            logger.warning(f"Unable to download {images_url_md5}")
+            return
+
+        images_md5 = images_md5.strip()
         if self._images_md5 is None or images_md5 != self._images_md5:
             logger.debug(f"images_md5={images_md5}, self.images_md5={self._images_md5}")
             images_zip = net.download(self.hm.temp_dir / "images.zip", images_url_zip, images_md5, callback=self.hm.callback)
@@ -786,10 +813,10 @@ class ThemeDownloader(harbourmaster.source.BaseSource):
                 logger.warning(f"Unable to download {images_url_zip}")
                 return
 
-            images_to_delete = [
+            images_to_delete = {
                 file_name
                 for file_name in self._images_dir.iterdir()
-                if file_name.suffix in ('.png', '.jpg')]
+                if file_name.suffix in ('.png', '.jpg')}
 
             with zipfile.ZipFile(images_zip, 'r') as zf:
                 for zip_name in zf.namelist():
