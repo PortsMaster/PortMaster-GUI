@@ -18,6 +18,7 @@ from .main_menu import (
     MainMenuScene,
     )
 from .options import (
+    DebuggingScene,
     OptionScene,
     SourceScene,
     )
@@ -77,6 +78,7 @@ __all__ = (
     'StringFormatter',
     'BaseScene',
     'BlankScene',
+    'DebuggingScene',
     'DialogSelectionList',
     'FiltersScene',
     'LanguageScene',

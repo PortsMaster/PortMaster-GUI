@@ -423,3 +423,22 @@ def test_spruce_gui_env_keeps_its_sdl(launcher):
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
 
     assert "SDL=/card/lib/" in result.stdout.splitlines()
+
+
+@pytest.mark.parametrize("skip", [False, True])
+def test_pmsplash_skip_flag(tmp_path, skip):
+    ## The secret "Skip Splash Screen" option (Options > Debugging) leaves the splash out.
+    pm = tmp_path / "PortMaster"
+    (pm / "utils").mkdir(parents=True)
+    shutil.copy(str(PM_DIR / "utils" / "pmsplash.txt"), str(pm / "utils" / "pmsplash.txt"))
+    (pm / "runtimes" / "love_11.5").mkdir(parents=True)
+    (pm / "runtimes" / "love_11.5" / "love.txt").write_text('echo "love sourced"\nLOVE_RUN=true\n')
+    if skip:
+        (pm / "skip_all_the_splashes_flag").touch()
+
+    result = subprocess.run(
+        ["bash", "-c", f'controlfolder="{pm}"; ESUDO=""; source "$controlfolder/utils/pmsplash.txt"; echo "pid=${{PMSPLASH_PID:-none}}"'],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, timeout=30)
+
+    assert ("love sourced" in result.stdout) is not skip
+    assert ("pid=none" in result.stdout) is skip

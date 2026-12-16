@@ -148,13 +148,9 @@ class OptionScene(BaseScene):
                 _("All Ports: ") + (self.gui.hm.cfg_data.get('show_all', False) and _("Enabled") or _("Disabled")),
                 description=_("Show all ports, ignoring requirements."))
             self.tags['option_list'].add_option(
-                'toggle-cwtbe',
-                _("CWTBE Mode: ") + ((self.gui.hm.tools_dir / "PortMaster" / "cwtbe_flag").is_file() and _("Enabled") or _("Disabled")),
-                description=_("Enable gptokeyb2 by default."))
-            self.tags['option_list'].add_option(
-                'toggle-debug',
-                _("Debug Mode: ") + ((self.gui.hm.tools_dir / "PortMaster" / "debug_all_the_things_flag").is_file() and _("Enabled") or _("Disabled")),
-                description=_("Enable debug logging all the time."))
+                'debugging',
+                _("Debugging"),
+                description=_("Options for testing PortMaster: data refreshes, the splash screen, debug logging."))
             self.tags['option_list'].add_option(
                 'delete-config',
                 _("Delete PortMaster Config"),
@@ -225,29 +221,9 @@ class OptionScene(BaseScene):
 
                 return True
 
-            if selected_option == 'toggle-cwtbe':
-                cwtbe_flag = (self.gui.hm.tools_dir / "PortMaster" / "cwtbe_flag")
-
-                if cwtbe_flag.is_file():
-                    cwtbe_flag.unlink()
-                else:
-                    cwtbe_flag.touch()
-
-                item = self.tags['option_list'].list_selected()
-                self.tags['option_list'].list[item] = (
-                    _("CWTBE Mode: ") + (cwtbe_flag.is_file() and _("Enabled") or _("Disabled")))
-
-            if selected_option == 'toggle-debug':
-                debug_flag = (self.gui.hm.tools_dir / "PortMaster" / "debug_all_the_things_flag")
-
-                if debug_flag.is_file():
-                    debug_flag.unlink()
-                else:
-                    debug_flag.touch()
-
-                item = self.tags['option_list'].list_selected()
-                self.tags['option_list'].list[item] = (
-                    _("Debug Mode: ") + ((self.gui.hm.tools_dir / "PortMaster" / "debug_all_the_things_flag").is_file() and _("Enabled") or _("Disabled")))
+            if selected_option == 'debugging':
+                self.gui.push_scene('debugging', DebuggingScene(self.gui))
+                return True
 
             if selected_option == 'restore-portmaster':
                 if not self.gui.message_box(
@@ -464,15 +440,11 @@ class OptionScene(BaseScene):
 
             ## Secret options
             if selected_option == 'delete-config':
+                ## Quits, so the next start is a first one (it restarted straight away, which hid the first start).
                 self.gui.events.running = False
 
                 ## Already gone (deleted by hand) is fine too.
                 shutil.rmtree(str(self.gui.hm.cfg_dir), ignore_errors=True)
-
-                if not harbourmaster.HM_TESTING:
-                    reboot_file = (harbourmaster.HM_TOOLS_DIR / "PortMaster" / ".pugwash-reboot")
-                    if not reboot_file.is_file():
-                        reboot_file.touch(0o644)
 
                 return True
 
@@ -498,6 +470,87 @@ class OptionScene(BaseScene):
 
             if selected_option == 'back':
                 self.gui.pop_scene()
+                return True
+
+        elif events.was_pressed('B'):
+            self.button_back()
+            self.gui.pop_scene()
+            return True
+
+
+class DebuggingScene(BaseScene):
+    """
+    Secret options for testing PortMaster: the data refreshes quit PortMaster, so the next start does them.
+    """
+    FLAGS = {
+        'toggle-splash': ("skip_all_the_splashes_flag", lambda: _("Skip Splash Screen: ")),
+        'toggle-debug': ("debug_all_the_things_flag", lambda: _("Debug Mode: ")),
+        'toggle-cwtbe': ("cwtbe_flag", lambda: _("CWTBE Mode: ")),
+        }
+
+    def __init__(self, gui):
+        super().__init__(gui)
+        self.scene_title = _("Debugging")
+
+        self.load_regions("option_menu", ['option_list'])
+
+        self.tags['option_list'].reset_options()
+        self.tags['option_list'].add_option(None, _("Next Start"))
+        self.tags['option_list'].add_option(
+            'refresh-all',
+            _("Force All Data Refresh"),
+            description=_("Download everything again on the next start, as the first start does. PortMaster quits."))
+        self.tags['option_list'].add_option(
+            'refresh-some',
+            _("Force Some Data Refresh"),
+            description=_("Download a new ports.json and a few image updates on the next start. PortMaster quits."))
+
+        self.tags['option_list'].add_option(None, _("Flags"))
+        descriptions = {
+            'toggle-splash': _("Don't show the splash screen when PortMaster starts."),
+            'toggle-debug': _("Enable debug logging all the time."),
+            'toggle-cwtbe': _("Enable gptokeyb2 by default."),
+            }
+        for option in self.FLAGS:
+            self.tags['option_list'].add_option(option, self._flag_text(option), description=descriptions[option])
+
+        self.tags['option_list'].list_select(1)
+        self.set_buttons({'A': _('Enter'), 'B': _('Back')})
+        self.last_selected = None
+
+    def _flag_file(self, option):
+        return self.gui.hm.tools_dir / "PortMaster" / self.FLAGS[option][0]
+
+    def _flag_text(self, option):
+        return self.FLAGS[option][1]() + (self._flag_file(option).is_file() and _("Enabled") or _("Disabled"))
+
+    def do_update(self, events):
+        super().do_update(events)
+
+        if self.last_selected != self.tags['option_list'].selected_option():
+            self.set_tooltip(self.tags['option_list'].selected_description())
+            self.last_selected = self.tags['option_list'].selected_option()
+            self.gui.set_data('menu.selected', self.last_selected)
+
+        if events.was_pressed('A'):
+            selected_option = self.tags['option_list'].selected_option()
+            self.button_activate()
+
+            if selected_option in ('refresh-all', 'refresh-some'):
+                self.gui.hm.force_data_refresh(selected_option == 'refresh-all')
+                self.gui.message_box(_("Done, PortMaster will now quit. Start it again to download the data."))
+                self.gui.events.running = False
+                return True
+
+            if selected_option in self.FLAGS:
+                flag_file = self._flag_file(selected_option)
+                if flag_file.is_file():
+                    flag_file.unlink()
+                else:
+                    flag_file.touch()
+
+                item = self.tags['option_list'].list_selected()
+                self.tags['option_list'].list[item] = self._flag_text(selected_option)
                 return True
 
         elif events.was_pressed('B'):

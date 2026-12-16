@@ -3,6 +3,11 @@
 # SPDX-License-Identifier: MIT
 #
 
+# Skipped with the secret option "Skip Splash Screen" (Options > Debugging).
+if [ -f "$controlfolder/skip_all_the_splashes_flag" ]; then
+  return 0
+fi
+
 # Source love2d runtime
 source $controlfolder/runtimes/"love_11.5"/love.txt
 

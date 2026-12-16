@@ -585,3 +585,47 @@ def test_features_gz_only_for_ports_json(gz_source):
     source.update()
     source.update()
     assert [call[0] for call in source.calls] == ["other.json", "other.json"]
+
+
+################################################################################
+## Forced data refreshes (secret options > Debugging)
+def test_force_some_data_refresh(conditional_source, hm):
+    source = conditional_source
+    source.update()
+    source._images_json_file.write_text(json.dumps({
+        "images.zip": {"md5": "z"},
+        "images.000.zip": {"md5": "a", "images": []},
+        "images.001.zip": {"md5": "b", "images": []},
+        "images.002.zip": {"md5": "c", "images": []}}))
+    hm.cfg_data.update({'last-info-check': "x", 'update_checked': "x", 'info-validators': {"porters.json": {"etag": "e"}}})
+
+    hm.force_data_refresh(False)
+
+    images = json.loads(source._images_json_file.read_text())
+    assert [images[f"images.00{i}.zip"]['md5'] for i in range(3)] == [None, None, "c"]
+    config = json.loads(source._file_name.read_text())
+    assert config['last_checked'] is None
+    assert 'validators' not in config
+    assert config['version'] == source.VERSION
+    ## Checked again, but with the info files' ETags.
+    saved = json.loads(hm.cfg_file.read_text())
+    assert 'last-info-check' not in saved and 'update_checked' not in saved
+    assert saved['info-validators'] == {"porters.json": {"etag": "e"}}
+
+
+def test_force_all_data_refresh(conditional_source, hm, make_hm):
+    source = conditional_source
+    source.update()
+    hm.cfg_data.update({'last-info-check': "x", 'info-validators': {"porters.json": {"etag": "e"}}})
+    (hm.cfg_dir / "themes.json").write_text("{}")
+
+    hm.force_data_refresh(True)
+
+    config = json.loads(source._file_name.read_text())
+    assert config['version'] == 0
+    assert config['last_checked'] is None
+    assert 'info-validators' not in json.loads(hm.cfg_file.read_text())
+    assert not (hm.cfg_dir / "themes.json").exists()
+
+    ## The next start: an out-of-date cache, so images.zip is fetched whole too.
+    assert make_hm().sources['pm']._images_md5 is None
