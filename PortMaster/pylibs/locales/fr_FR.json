@@ -9,7 +9,6 @@
   "Download validation failed.": "Échec de la validation du téléchargement.",
   "Unable to download file.": "Impossible de télécharger le fichier.",
   "Loading Info.": "Chargement des informations.",
-  "Fetching latest ports info data.": "Récupération des dernières informations sur les ports.",
   "Fetching latest porters info.": "Récupération des dernières informations sur les porteurs.",
   "Fetching latest port stats.": "Récupération des dernières statistiques des ports.",
   "Installing Theme {download_name}.": "Installation du thème {download_name}.",

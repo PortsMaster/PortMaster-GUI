@@ -63,7 +63,6 @@ class PortsMixin:
         """
         port_info = port_info_load(port_file, do_default=True)
 
-        ports_info = self.ports_info()
         changed = False
 
         # Its possible for the port_info to be in a bad way, lets try and fix it.
@@ -81,7 +80,7 @@ class PortsMixin:
 
             ## ports_info.json's items are "script.sh": "port.zip" (a list if shared), in the script's own case.
             for item in port_info['items']:
-                port_owners = get_dict_list(ports_info['items'], item)
+                port_owners = get_dict_list(self.ports_info()['items'], item)
                 if len(port_owners) > 0:
                     break
             else:
@@ -105,13 +104,13 @@ class PortsMixin:
             # This shouldn't happen, but we can restore it.
             logger.error(f"No 'items' in {port_info!r} for {port_file}")
 
-            if port_info['name'] not in ports_info['ports']:
+            if port_info['name'] not in self.ports_info()['ports']:
                 # Sorry, cant work it out.
                 logger.error(f"Unable to figure it out, unknown port {port_info['name']}")
                 return None
 
             changed = True
-            port_info['items'] = ports_info['ports'][port_info['name']]['items'][:]
+            port_info['items'] = self.ports_info()['ports'][port_info['name']]['items'][:]
 
         if port_info['attr']['title'] in ("", None):
             for item in port_info['items']:
@@ -193,7 +192,6 @@ class PortsMixin:
         file_renames = {}
         file_originals = {}
 
-        ports_info = self.ports_info()
         self._PORT_INFO_CACHE.clear()
 
         self.callback.message("  - {}".format(_("Loading Ports.")))
@@ -296,7 +294,7 @@ class PortsMixin:
                 port_info['changed'] = True
 
             if isinstance(port_info['attr']['porter'], str):
-                port_info['attr']['porter'] = ports_info['portsmd_fix'].get(port_info['attr']['porter'].lower(), port_info['attr']['porter'])
+                port_info['attr']['porter'] = self.ports_info()['portsmd_fix'].get(port_info['attr']['porter'].lower(), port_info['attr']['porter'])
                 port_info['changed'] = True
 
             # Add all the root dirs/scripts in the port
@@ -413,7 +411,7 @@ class PortsMixin:
         ## Create new ports.
         new_ports = []
         for unknown_file in unknown_files:
-            port_owners = get_dict_list(ports_info['items'], unknown_file)
+            port_owners = get_dict_list(self.ports_info()['items'], unknown_file)
 
             if len(port_owners) == 1:
                 add_list_unique(new_ports, port_owners[0])
@@ -422,7 +420,7 @@ class PortsMixin:
                 if unknown_file.casefold().endswith('.sh'):
                     re_name = file_originals.get(unknown_file, None)
                     if re_name is not None:
-                        port_owners = get_dict_list(ports_info['items'], re_name)
+                        port_owners = get_dict_list(self.ports_info()['items'], re_name)
 
                         if len(port_owners) == 1:
                             if port_owners[0] in all_ports:
@@ -442,12 +440,12 @@ class PortsMixin:
 
         ## Create new port.json files for any new ports, these only contain the most basic of information.
         for new_port in new_ports:
-            if new_port not in ports_info['ports']:
+            if new_port not in self.ports_info()['ports']:
                 ## ports_info.json names a port for this file, but doesn't have the port.
                 logger.warning(f"Unknown port {new_port!r} in ports_info.json")
                 continue
 
-            port_info_raw = ports_info['ports'][new_port]
+            port_info_raw = self.ports_info()['ports'][new_port]
 
             port_info = port_info_load(port_info_raw)
 
@@ -471,7 +469,7 @@ class PortsMixin:
                 port_info['attr']['porter'] = ['Unknown']
 
             if isinstance(port_info['attr']['porter'], str):
-                port_info['attr']['porter'] = ports_info['portsmd_fix'].get(
+                port_info['attr']['porter'] = self.ports_info()['portsmd_fix'].get(
                     port_info['attr']['porter'].lower(),
                     port_info['attr']['porter'])
 

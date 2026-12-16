@@ -120,7 +120,7 @@ def test_bad_last_checked_updates_the_source(make_hm, hm_dirs, monkeypatch):
     from harbourmaster import hm_info
     fetched = []
     monkeypatch.setattr(util_net, "fetch_json", lambda url: fetched.append(url))
-    monkeypatch.setattr(hm_info, "fetch_text", lambda url: '{"tree": []}')
+    monkeypatch.setattr(hm_info, "fetch_data_if_changed", lambda url, validators=None: (b'{}', {}))
 
     source_file = hm_dirs['tools_dir'] / "PortMaster" / "config" / "020_portmaster.source.json"
     make_hm()

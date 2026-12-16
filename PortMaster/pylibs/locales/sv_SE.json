@@ -9,7 +9,6 @@
   "Download validation failed.": "Validering av nedladdning misslyckades.",
   "Unable to download file.": "Kunde inte hämta filen.",
   "Loading Info.": "Laddar Info.",
-  "Fetching latest ports info data.": "Hämtar den senaste informationen om portar.",
   "Fetching latest porters info.": "Hämtar den senaste informationen om portutvecklare.",
   "Fetching latest port stats.": "Hämtar den senaste portstatistiken.",
   "Installing Theme {download_name}.": "Installerar Tema {download_name}.",

@@ -9,7 +9,6 @@
   "Download validation failed.": "ダウンロードの検証に失敗しました。",
   "Unable to download file.": "ファイルをダウンロードできません。",
   "Loading Info.": "情報を読み込み中",
-  "Fetching latest ports info data.": "最新のポート情報を取得中。",
   "Fetching latest porters info.": "最新のポーター情報を取得中。",
   "Fetching latest port stats.": "最新のポート統計を取得中。",
   "Installing Theme {download_name}.": "テーマ {download_name} のインストール中。",
