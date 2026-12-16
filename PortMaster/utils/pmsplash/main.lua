@@ -24,9 +24,11 @@ local boatImage
 local logoShader
 
 -- Wait for signal
--- PortMaster waits for the splash to close before opening its window, so it checks often and from the start.
+-- PortMaster waits for the splash to close before opening its window, so once the logo and the text are in
+-- (2.3 seconds) it checks often.
+local minShowTime = 2.3
 local fileCheckInterval = 0.05
-local timeSinceLastCheck = 0
+local timeSinceLastCheck = -minShowTime
 local fileFound = false
 
 
