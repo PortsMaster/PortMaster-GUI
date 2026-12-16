@@ -187,27 +187,27 @@
     "pylibs/harbourmaster/hm_featured.py:126"
   ],
   "Download validation failed.": [
-    "pylibs/harbourmaster/hm_info.py:239",
-    "pylibs/harbourmaster/hm_info.py:261",
-    "pylibs/harbourmaster/util/net.py:148"
+    "pylibs/harbourmaster/hm_info.py:241",
+    "pylibs/harbourmaster/hm_info.py:263",
+    "pylibs/harbourmaster/util/net.py:198"
   ],
   "Unable to download file.": [
-    "pylibs/harbourmaster/hm_info.py:256"
+    "pylibs/harbourmaster/hm_info.py:258"
   ],
   "Loading Info.": [
-    "pylibs/harbourmaster/hm_info.py:271"
+    "pylibs/harbourmaster/hm_info.py:273"
   ],
   "Fetching latest ports info data.": [
-    "pylibs/harbourmaster/hm_info.py:292"
+    "pylibs/harbourmaster/hm_info.py:294"
   ],
   "Fetching latest porters info.": [
-    "pylibs/harbourmaster/hm_info.py:296"
+    "pylibs/harbourmaster/hm_info.py:298"
   ],
   "Fetching latest port stats.": [
-    "pylibs/harbourmaster/hm_info.py:300"
+    "pylibs/harbourmaster/hm_info.py:302"
   ],
   "Fetching latest port trends.": [
-    "pylibs/harbourmaster/hm_info.py:304"
+    "pylibs/harbourmaster/hm_info.py:306"
   ],
   "Installing Theme {download_name}.": [
     "pylibs/harbourmaster/hm_install.py:57"
@@ -215,7 +215,7 @@
   "Installing": [
     "pylibs/harbourmaster/hm_install.py:66",
     "pylibs/harbourmaster/hm_install.py:133",
-    "pylibs/harbourmaster/hm_install.py:267",
+    "pylibs/harbourmaster/hm_install.py:271",
     "pylibs/pugwash/autoinstall.py:131"
   ],
   "Theme {download_name!r} installed successfully.": [
@@ -229,7 +229,7 @@
   ],
   "Installing {download_name}.": [
     "pylibs/harbourmaster/hm_install.py:124",
-    "pylibs/harbourmaster/hm_install.py:251",
+    "pylibs/harbourmaster/hm_install.py:255",
     "pylibs/pugwash/autoinstall.py:126"
   ],
   "PortMaster installed successfully.": [
@@ -239,17 +239,17 @@
     "pylibs/harbourmaster/hm_install.py:186"
   ],
   "HELLO.\n\nIT LOOKS LIKE YOU'RE MANUALLY INSTALLING A PORT THAT IS INCOMPATIBLE WITH YOUR DEVICE.\n\nIF YOU HAVE ISSUES, DO NOT REPORT THEM ON DISCORD, YOU WILL BE SUBJECT TO RIDICULE.\n\nARE YOU SURE YOU WANT TO RESUME INSTALLING?": [
-    "pylibs/harbourmaster/hm_install.py:230"
+    "pylibs/harbourmaster/hm_install.py:234"
   ],
   "Okay": [
-    "pylibs/harbourmaster/hm_install.py:231",
+    "pylibs/harbourmaster/hm_install.py:235",
     "pylibs/pugwash/app_callbacks.py:179",
     "pylibs/pugwash/app_fifo.py:79",
     "pylibs/pugwash/scenes/dialogs.py:64",
     "pylibs/pugwash/scenes/dialogs.py:111"
   ],
   "Cancel": [
-    "pylibs/harbourmaster/hm_install.py:231",
+    "pylibs/harbourmaster/hm_install.py:235",
     "pylibs/pugwash/app_callbacks.py:182",
     "pylibs/pugwash/app_fifo.py:80",
     "pylibs/pugwash/scenes/dialogs.py:33",
@@ -259,44 +259,44 @@
     "pylibs/pugwash/scenes/keyboard.py:41"
   ],
   "Not compatible with this device.": [
-    "pylibs/harbourmaster/hm_install.py:233"
+    "pylibs/harbourmaster/hm_install.py:237"
   ],
   "Installation failed: {reason}": [
-    "pylibs/harbourmaster/hm_install.py:394"
+    "pylibs/harbourmaster/hm_install.py:401"
   ],
   "Port {download_name} failed to install.": [
-    "pylibs/harbourmaster/hm_install.py:397"
+    "pylibs/harbourmaster/hm_install.py:404"
   ],
   "Port {download_name!r} and {runtime_name!r} installed successfully.": [
-    "pylibs/harbourmaster/hm_install.py:411"
+    "pylibs/harbourmaster/hm_install.py:418"
   ],
   "Port {download_name!r} installed successfully, but {runtime_name!r} failed to install!!\n\nEither reinstall to try again, or check the wiki for help.": [
-    "pylibs/harbourmaster/hm_install.py:416"
+    "pylibs/harbourmaster/hm_install.py:423"
   ],
   "Port {download_name!r} installed successfully.": [
-    "pylibs/harbourmaster/hm_install.py:421"
+    "pylibs/harbourmaster/hm_install.py:428"
   ],
   "Unable to download in offline mode.": [
-    "pylibs/harbourmaster/hm_install.py:432",
-    "pylibs/harbourmaster/hm_install.py:512"
+    "pylibs/harbourmaster/hm_install.py:439",
+    "pylibs/harbourmaster/hm_install.py:519"
   ],
   "File not found.": [
-    "pylibs/harbourmaster/hm_install.py:455"
+    "pylibs/harbourmaster/hm_install.py:462"
   ],
   "Unable to find a source for {port_name}": [
-    "pylibs/harbourmaster/hm_install.py:530"
+    "pylibs/harbourmaster/hm_install.py:537"
   ],
   "Unknown port {port_name}": [
-    "pylibs/harbourmaster/hm_install.py:544"
+    "pylibs/harbourmaster/hm_install.py:551"
   ],
   "Removing {port_name}": [
-    "pylibs/harbourmaster/hm_install.py:579"
+    "pylibs/harbourmaster/hm_install.py:586"
   ],
   "Error uninstalling {port_name}\n\n{error}": [
-    "pylibs/harbourmaster/hm_install.py:627"
+    "pylibs/harbourmaster/hm_install.py:634"
   ],
   "Successfully uninstalled {port_name}": [
-    "pylibs/harbourmaster/hm_install.py:631"
+    "pylibs/harbourmaster/hm_install.py:638"
   ],
   "Loading Ports.": [
     "pylibs/harbourmaster/hm_ports.py:199"
@@ -394,35 +394,38 @@
     "pylibs/harbourmaster/source/portmaster.py:46",
     "pylibs/pugwash/theme.py:740"
   ],
+  "Up to date.": [
+    "pylibs/harbourmaster/source/portmaster.py:68"
+  ],
   "Done.": [
-    "pylibs/harbourmaster/source/portmaster.py:165",
+    "pylibs/harbourmaster/source/portmaster.py:183",
     "pylibs/pugwash/theme.py:763"
   ],
   "Fetching info": [
-    "pylibs/harbourmaster/source/portmaster.py:197",
+    "pylibs/harbourmaster/source/portmaster.py:215",
     "pylibs/pugwash/theme.py:769"
   ],
   "Unable to find {port_name}.": [
-    "pylibs/harbourmaster/source/portmaster.py:418"
+    "pylibs/harbourmaster/source/portmaster.py:436"
   ],
   "Unable to download file. [{status_code}]": [
-    "pylibs/harbourmaster/util/net.py:77"
+    "pylibs/harbourmaster/util/net.py:127"
   ],
   "Downloading {file_url} - ({total_length_mb})": [
-    "pylibs/harbourmaster/util/net.py:93"
+    "pylibs/harbourmaster/util/net.py:143"
   ],
   "Downloading file.": [
-    "pylibs/harbourmaster/util/net.py:105",
-    "pylibs/harbourmaster/util/net.py:119"
+    "pylibs/harbourmaster/util/net.py:155",
+    "pylibs/harbourmaster/util/net.py:169"
   ],
   "Download failed: {err}": [
-    "pylibs/harbourmaster/util/net.py:136"
+    "pylibs/harbourmaster/util/net.py:186"
   ],
   "Passed file validation.": [
-    "pylibs/harbourmaster/util/net.py:154"
+    "pylibs/harbourmaster/util/net.py:204"
   ],
   "Unable to validate download.": [
-    "pylibs/harbourmaster/util/net.py:159"
+    "pylibs/harbourmaster/util/net.py:209"
   ],
   "Unknown IP": [
     "pylibs/pugwash/app.py:254",

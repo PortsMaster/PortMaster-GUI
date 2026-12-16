@@ -392,3 +392,191 @@ def test_util_names_are_file_names(hm, monkeypatch, ports_json_data):
     assert not any('escape' in runtime for runtime in hm.runtimes_info)
     assert 'no-url.squashfs' not in source.utils
     assert source.port_download_size('sized.squashfs') == 0
+
+
+################################################################################
+## ports.json only downloaded when it changed (ETag / Last-Modified)
+class ConditionalResponse:
+    def __init__(self, status_code, data=None, headers=None):
+        self.status_code = status_code
+        self._data = data
+        self.headers = headers or {}
+        self.content = data if isinstance(data, bytes) else b''
+
+    def json(self):
+        if isinstance(self._data, Exception):
+            raise self._data
+        if isinstance(self._data, bytes):
+            return json.loads(self._data.decode())
+        return self._data
+
+
+def fake_get(monkeypatch, *responses):
+    sent = []
+
+    def get(url, headers=None, timeout=None):
+        sent.append(dict(headers or {}))
+        return responses[len(sent) - 1]
+
+    monkeypatch.setattr(hm_net.requests, "get", get)
+    return sent
+
+
+def test_fetch_json_if_changed(monkeypatch):
+    from conftest import REAL_FETCH_JSON_IF_CHANGED as fetch
+
+    sent = fake_get(monkeypatch,
+        ConditionalResponse(200, {"ports": {}}, {"ETag": '"abc"', "Last-Modified": "Sun, 13 Dec 2026 21:41:12 GMT"}),
+        ConditionalResponse(304),
+        ConditionalResponse(200, {"ports": {"new.zip": {}}}),
+        ConditionalResponse(304),
+        ConditionalResponse(500),
+        ConditionalResponse(200, ValueError("not json")))
+
+    validators = {"etag": '"abc"', "last_modified": "Sun, 13 Dec 2026 21:41:12 GMT"}
+    assert fetch("u") == ({"ports": {}}, validators)
+    assert sent[0] == {}
+
+    ## Asked with them: the server says it's the same file.
+    assert fetch("u", validators) == (hm_net.NOT_MODIFIED, validators)
+    assert sent[1] == {"If-None-Match": '"abc"', "If-Modified-Since": "Sun, 13 Dec 2026 21:41:12 GMT"}
+
+    ## A new file, from a server that sends none: nothing to keep.
+    assert fetch("u", validators) == ({"ports": {"new.zip": {}}}, {})
+
+    ## A 304 that wasn't asked for, an error, bad json: failures.
+    assert fetch("u", {}) == (None, {})
+    assert fetch("u") == (None, {})
+    assert fetch("u") == (None, {})
+
+
+def test_fetch_json_if_changed_network_error(monkeypatch):
+    from conftest import REAL_FETCH_JSON_IF_CHANGED as fetch
+
+    def timeout(*args, **kwargs):
+        raise hm_net.requests.exceptions.ReadTimeout("read timed out")
+
+    monkeypatch.setattr(hm_net.requests, "get", timeout)
+    assert fetch("u", {"etag": '"abc"'}) == (None, {})
+
+
+@pytest.fixture
+def conditional_source(hm, ports_json_data, monkeypatch):
+    """The PortMaster source with a fake server that answers 304 to the ETag it gave."""
+    calls = []
+
+    def fetch(url, validators=None, gzipped=False):
+        calls.append(validators)
+        if validators and validators.get('etag') == '"v1"':
+            return hm_net.NOT_MODIFIED, validators
+        return json.loads(json.dumps(ports_json_data)), {"etag": '"v1"'}
+
+    monkeypatch.setattr(hm_net, "fetch_json_if_changed", fetch)
+    source = hm.sources['pm']
+    source.calls = calls
+    return source
+
+
+def test_unchanged_ports_json_is_not_downloaded(conditional_source, ports_json_data):
+    source = conditional_source
+    source.update()
+    assert source.calls == [None]
+    assert json.loads(source._file_name.read_text())['validators'] == {"etag": '"v1"', "url": source._config['url']}
+
+    ## Next time the ETag goes back, and a 304 keeps the cached ports.
+    images_updated = []
+    source._update_images = lambda: images_updated.append(True)
+    source._config['last_checked'] = "2020-01-01T00:00:00"
+    source.update()
+    assert source.calls == [None, {"etag": '"v1"'}]
+    assert sorted(source.ports) == sorted(ports_json_data['ports'])
+    assert source.port_info("sprout.zip")['attr']['title'] == "-SPROUT-"
+    ## The images are still brought up to date, and the check is recorded.
+    assert images_updated == [True]
+    assert source._config['last_checked'] != "2020-01-01T00:00:00"
+
+
+def test_no_validators_without_a_usable_cache(conditional_source):
+    source = conditional_source
+    source.update()
+
+    ## An older cache format: a full download.
+    source._config['version'] = source.VERSION - 1
+    source.update()
+    ## No cached ports: a full download.
+    source._config['data']['ports'] = []
+    source.update()
+    assert source.calls == [None, None, None]
+
+
+def test_fetch_json_if_changed_gzipped(monkeypatch):
+    import gzip
+    from conftest import REAL_FETCH_JSON_IF_CHANGED as fetch
+    body = gzip.compress(json.dumps({"ports": {}}).encode())
+    monkeypatch.setattr(hm_net.requests, "get", lambda url, headers=None, timeout=None: ConditionalResponse(200, body))
+    assert fetch("https://x/ports.json.gz", gzipped=True)[0] == {"ports": {}}
+
+    ## Decompressed on the way already (Content-Encoding: gzip).
+    plain = json.dumps({"ports": {}}).encode()
+    monkeypatch.setattr(hm_net.requests, "get", lambda url, headers=None, timeout=None: ConditionalResponse(200, plain))
+    assert fetch("https://x/ports.json.gz", gzipped=True)[0] == {"ports": {}}
+
+    ## Broken.
+    monkeypatch.setattr(hm_net.requests, "get", lambda url, headers=None, timeout=None: ConditionalResponse(200, body[:20]))
+    assert fetch("https://x/ports.json.gz", gzipped=True)[0] is None
+
+
+@pytest.fixture
+def gz_source(hm, ports_json_data, monkeypatch):
+    """The PortMaster source with a fake server that has ports.json and, when gz_works, ports.json.gz."""
+    calls = []
+    state = {"gz_works": True}
+    data = dict(ports_json_data, features=["ports.json.gz", 7])
+
+    def fetch(url, validators=None, gzipped=False):
+        calls.append((url.rsplit("/", 1)[1], gzipped, validators))
+        if url.endswith(".gz") and not state["gz_works"]:
+            return None, {}
+        tag = '"gz"' if url.endswith(".gz") else '"plain"'
+        if validators and validators.get('etag') == tag:
+            return hm_net.NOT_MODIFIED, validators
+        return json.loads(json.dumps(data)), {"etag": tag}
+
+    monkeypatch.setattr(hm_net, "fetch_json_if_changed", fetch)
+    source = hm.sources['pm']
+    source._config['url'] = "https://example.com/ports.json"
+    source.calls = calls
+    source.state = state
+    return source
+
+
+def test_features_gz(gz_source):
+    source = gz_source
+    ## No features known yet: the plain file, which says there's a .gz.
+    source.update()
+    assert source.calls == [("ports.json", False, None)]
+    assert source._config['features'] == ["ports.json.gz"]
+
+    ## Then the .gz, with no validators (they were the plain file's).
+    source.update()
+    assert source.calls[1] == ("ports.json.gz", True, None)
+    assert source._config['validators'] == {"etag": '"gz"', "url": "https://example.com/ports.json.gz"}
+
+    ## Unchanged: a 304 for the .gz.
+    source.update()
+    assert source.calls[2] == ("ports.json.gz", True, {"etag": '"gz"'})
+    assert len(source.calls) == 3
+
+    ## The .gz fails: the plain file.
+    source.state["gz_works"] = False
+    source.update()
+    assert source.calls[3:] == [("ports.json.gz", True, {"etag": '"gz"'}), ("ports.json", False, None)]
+    assert sorted(source.ports)
+
+
+def test_features_gz_only_for_ports_json(gz_source):
+    source = gz_source
+    source._config['url'] = "https://example.com/other.json"
+    source.update()
+    source.update()
+    assert [call[0] for call in source.calls] == ["other.json", "other.json"]

@@ -88,6 +88,8 @@ sys.path.insert(0, str(EXLIB_PATH))
 sys.path.insert(0, str(PYLIB_PATH))
 
 import harbourmaster  # noqa: E402
+from harbourmaster.util import net as _real_net  # noqa: E402
+REAL_FETCH_JSON_IF_CHANGED = _real_net.fetch_json_if_changed
 from harbourmaster import source as hm_source  # noqa: E402
 from harbourmaster.util import net as hm_net  # noqa: E402
 
@@ -425,6 +427,18 @@ def no_network(request, monkeypatch):
 
     monkeypatch.setattr(requests, "get", blocked)
     monkeypatch.setattr(requests.Session, "request", blocked)
+
+
+@pytest.fixture(autouse=True)
+def fetch_json_if_changed_uses_fetch_json(request, monkeypatch):
+    """
+    The PortMaster source fetches ports.json with net.fetch_json_if_changed (ETag / Last-Modified). Tests fake
+    the network by replacing net.fetch_json: this hands the fetch to whatever net.fetch_json is when it's called,
+    as a full fetch with no validators. Tests of fetch_json_if_changed itself replace it, or use the real one
+    (REAL_FETCH_JSON_IF_CHANGED).
+    """
+    from harbourmaster.util import net as util_net
+    monkeypatch.setattr(util_net, "fetch_json_if_changed", lambda url, validators=None, gzipped=False: (util_net.fetch_json(url), {}))
 
 
 @pytest.fixture(autouse=True)
