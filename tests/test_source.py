@@ -585,3 +585,85 @@ def test_features_gz_only_for_ports_json(gz_source):
     source.update()
     source.update()
     assert [call[0] for call in source.calls] == ["other.json", "other.json"]
+
+
+################################################################################
+## The cache file: the ports are kept out of the source file, which a check that finds ports.json unchanged rewrites
+@pytest.fixture
+def no_info_fetch(monkeypatch):
+    """An online HarbourMaster's PortMaster-Info check, answered with empty files."""
+    from harbourmaster import hm_info
+    monkeypatch.setattr(hm_info, "fetch_data_if_changed", lambda url, validators=None: (b'{}', {}))
+
+
+def test_ports_are_in_the_cache_file(conditional_source, make_hm, ports_json_data):
+    source = conditional_source
+    source.update()
+
+    config = json.loads(source._file_name.read_text())
+    cache = json.loads(source._cache_file.read_text())
+    assert source._cache_file.name == "020_portmaster.cache.json"
+    assert config['version'] == source.VERSION == 3
+    assert config['data'] == {}
+    assert sorted(cache['ports']) == sorted(ports_json_data['ports'])
+
+    ## The next start reads them from there.
+    hm = make_hm()
+    assert sorted(hm.sources['pm'].ports) == sorted(ports_json_data['ports'])
+    assert hm.sources['pm'].port_info("sprout.zip")['attr']['title'] == "-SPROUT-"
+
+
+def test_unchanged_ports_json_does_not_write_the_cache(conditional_source):
+    source = conditional_source
+    source.update()
+
+    written = []
+    real_write = source._write_json
+    source._write_json = lambda file_name, data, indent: (written.append(file_name.name), real_write(file_name, data, indent))
+    source._update_images = lambda: None
+    source.update()
+
+    assert written == ["020_portmaster.source.json"]
+
+
+def test_old_source_file_moves_to_the_cache_without_a_download(conditional_source, make_hm, ports_json_data, monkeypatch, no_info_fetch):
+    source = conditional_source
+    source.update()
+
+    ## A version 2 source file, with the ports in it.
+    config = json.loads(source._file_name.read_text())
+    config['version'] = 2
+    config['data'] = json.loads(source._cache_file.read_text())
+    source._file_name.write_text(json.dumps(config))
+    source._cache_file.unlink()
+
+    fetched = []
+    monkeypatch.setattr(hm_net, "fetch_json_if_changed", lambda url, *args, **kwargs: (fetched.append(url), (None, {}))[1])
+    hm = make_hm(**{'offline': False, 'no-check': False})
+
+    assert source._config['url'] not in fetched
+    assert sorted(hm.sources['pm'].ports) == sorted(ports_json_data['ports'])
+    assert json.loads(source._file_name.read_text())['data'] == {}
+    assert json.loads(source._file_name.read_text())['version'] == 3
+    assert sorted(json.loads(source._cache_file.read_text())['ports']) == sorted(ports_json_data['ports'])
+
+
+@pytest.mark.parametrize("cache", [None, "", "not json", "[]"])
+def test_missing_cache_is_fetched_again(conditional_source, make_hm, cache, no_info_fetch):
+    source = conditional_source
+    source.update()
+
+    if cache is None:
+        source._cache_file.unlink()
+    else:
+        source._cache_file.write_text(cache)
+
+    ## Offline: no ports, and it's checked as soon as it can be.
+    hm = make_hm()
+    assert hm.sources['pm'].ports == []
+    assert hm.sources['pm']._config['last_checked'] is None
+
+    ## Online: downloaded whole (no ETag sent, there are no cached ports).
+    hm = make_hm(**{'offline': False, 'no-check': False})
+    assert source.calls[-1] is None
+    assert hm.sources['pm'].ports

@@ -17,14 +17,52 @@ from .base import BaseSource
 class PortMasterV3(BaseSource):
     """
     The PortMaster sources: a ports.json release asset listing every port and util
-    (runtimes, images.zip, images.NNN.zip, gameinfo.zip), cached in the source file.
+    (runtimes, images.zip, images.NNN.zip, gameinfo.zip).
+
+    The source file (020_portmaster.source.json) holds the url, when it was checked and the ETag; the ports are
+    cached next to it (020_portmaster.cache.json), written only when a new ports.json is downloaded. So a check that
+    finds ports.json unchanged writes a few hundred bytes instead of the whole 4 MB cache.
     """
-    VERSION = 2
+    ## 3: the ports moved from the source file to the cache file. Older PortMasters see a different version and
+    ## download ports.json again, instead of using the source file's empty "data".
+    VERSION = 3
 
     # A safe number, at this point its better to just download the full zip again.
     MAX_IMAGES_XXX_ZIP = 4
 
     ## Loading and saving
+    def __init__(self, hm, file_name, config):
+        name = file_name.name
+        if name.endswith('.source.json'):
+            name = name[:-len('.source.json')]
+        self._cache_file = file_name.with_name(name + '.cache.json')
+        self._cache_changed = False
+
+        if config.get('version') == self.VERSION:
+            cache = None
+            if self._cache_file.is_file():
+                with self._cache_file.open('r') as fh:
+                    cache = json_safe_load(fh)
+
+            if isinstance(cache, dict):
+                config['data'] = cache
+
+            else:
+                ## Missing or broken: downloaded again.
+                logger.warning(f"Missing or bad {self._cache_file.name}, fetching ports.json again")
+                config['data'] = {}
+                config['last_checked'] = None
+
+        elif config.get('version') == 2 and isinstance(config.get('data'), dict) and config['data'].get('ports'):
+            ## From before the cache file: the ports move there, without downloading them again.
+            config['version'] = self.VERSION
+            self._file_name = file_name
+            self._config = config
+            self._cache_changed = True
+            self.save()
+
+        super().__init__(hm, file_name, config)
+
     def load(self):
         self._data = self._config.setdefault('data', {}).setdefault('data', {})
         self.ports = self._config.setdefault('data', {}).setdefault('ports', [])
@@ -33,8 +71,23 @@ class PortMasterV3(BaseSource):
         self._load_images()
 
     def save(self):
-        with self._file_name.open('w') as fh:
-            json.dump(self._config, fh, indent=4)
+        ## The cache first: the source file's version says to read it.
+        if self._cache_changed:
+            self._write_json(self._cache_file, self._config.get('data', {}), None)
+            self._cache_changed = False
+
+        config = {key: value for key, value in self._config.items() if key != 'data'}
+        ## Older PortMasters need the key.
+        config['data'] = {}
+        self._write_json(self._file_name, config, 4)
+
+    @staticmethod
+    def _write_json(file_name, data, indent):
+        temp_file = file_name.with_name(file_name.name + '.tmp')
+        with temp_file.open('w') as fh:
+            json.dump(data, fh, indent=indent)
+
+        temp_file.replace(file_name)
 
     ## Updating from ports.json
     def update(self):
@@ -193,6 +246,7 @@ class PortMasterV3(BaseSource):
         self._config['data']['utils'] = self.utils
         self._config['data']['data']  = self._data
         self._config['data']['info']  = self._info
+        self._cache_changed = True
 
         self._config['last_checked'] = datetime.datetime.now().isoformat()
         self._config['validators'] = validators
