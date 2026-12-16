@@ -40,12 +40,19 @@ class FakePM:
         self.fetched = []
 
     def run_task(self, func, *args, **kwargs):
-        if func is harbourmaster.fetch_json:
+        from harbourmaster.util import net
+        if func is net.fetch_json_if_changed:
             self.fetched.append(args[0])
+            self.sent = args[1]
             if isinstance(self.release_info, BaseException):
                 raise self.release_info
 
-            return self.release_info
+            ## The server's ETag is the release's version.
+            etag = json.dumps(self.release_info, sort_keys=True)
+            if isinstance(self.sent, dict) and self.sent.get('etag') == etag:
+                return net.NOT_MODIFIED, self.sent
+
+            return self.release_info, ({'etag': etag} if self.release_info is not None else {})
 
         return func(*args, **kwargs)
 
@@ -283,3 +290,105 @@ def test_unreadable_themes_json(pugwash, hm, contents):
     downloader = ThemeDownloader(SimpleNamespace(hm=hm), None)
 
     assert downloader._config['name'] == "PortMaster Themes"
+
+
+def test_unchanged_version_json_uses_the_kept_copy(update):
+    pm = FakePM(release("2026.10.18-0059"), answer=False)
+    check(update, pm)
+    kept = config(update)['update_cache']
+    assert kept['data'] == release("2026.10.18-0059")
+
+    ## An hour later: the ETag goes back, and the 304 still finds the new version.
+    data = config(update)
+    data['update_checked'] = "2020-01-01T00:00:00"
+    write_config(update, data)
+    pm2 = FakePM(release("2026.10.18-0059"), answer=False)
+    check(update, pm2)
+
+    assert pm2.sent == kept['validators']
+    assert "new version of PortMaster (2026.10.18-0059)" in pm2.boxes[0]
+
+
+@pytest.mark.parametrize("kept", [None, "x", {"validators": {"etag": "x"}}, {"validators": {"etag": "x"}, "data": 1}])
+def test_bad_kept_copy_sends_no_etag(update, kept):
+    write_config(update, {"update_cache": kept} if kept is not None else {})
+    pm = FakePM(release("2026.06.23-1000"))
+    check(update, pm)
+
+    assert pm.sent is None
+
+
+################################################################################
+## The theme list: themes.json from the release download with its ETag, not the GitHub API
+@pytest.fixture
+def theme_server(monkeypatch):
+    from harbourmaster.util import net
+    themes = {"version": 1, "themes": {
+        "hiviz": {"name": "Hi Viz", "creator": "kloptops", "image": None, "file": "hiviz.theme.zip", "md5": "abc"},
+        "default_theme": {"name": "Default", "creator": "x", "image": None, "file": "default.theme.zip", "md5": "d"},
+        }}
+    server = {"themes": themes, "fetched": [], "sent": []}
+
+    def fetch(url, validators=None):
+        server["fetched"].append(url)
+        server["sent"].append(validators)
+        if validators and validators.get('etag') == '"v1"':
+            return net.NOT_MODIFIED, validators
+        return json.loads(json.dumps(server["themes"])), {"etag": '"v1"'}
+
+    monkeypatch.setattr(net, "fetch_json_if_changed", fetch)
+    ## No images.zip.md5: the images are skipped.
+    monkeypatch.setattr(net, "fetch_text", lambda url: server["fetched"].append(url))
+    return server
+
+
+def make_downloader(hm):
+    from types import SimpleNamespace
+    from pugwash.theme import ThemeDownloader
+
+    engine = SimpleNamespace(get_theme_dir=lambda name: hm.cfg_dir / "themes" / name)
+    hm.config['offline'] = False
+    hm.config['no-check'] = False
+    return ThemeDownloader(SimpleNamespace(hm=hm), engine)
+
+
+def test_theme_list_without_the_api(pugwash, hm, theme_server):
+    downloader = make_downloader(hm)
+
+    assert not any("api.github.com" in url for url in theme_server["fetched"])
+    assert theme_server["fetched"][0] == "https://github.com/PortsMaster/PortMaster-Themes/releases/latest/download/themes.json"
+    themes = downloader.get_theme_list()
+    assert list(themes) == ["hiviz"]
+    assert themes["hiviz"]["url"] == "https://github.com/PortsMaster/PortMaster-Themes/releases/latest/download/hiviz.theme.zip"
+    assert themes["hiviz"]["md5"] == "abc"
+
+    saved = json.loads((hm.cfg_dir / "themes.json").read_text())
+    assert saved['validators'] == {"etag": '"v1"'}
+    ## Left for older PortMasters.
+    assert saved['url'] == "https://api.github.com/repos/PortsMaster/PortMaster-Themes/releases/latest"
+
+
+def test_unchanged_theme_list(pugwash, hm, theme_server):
+    make_downloader(hm)
+
+    saved = json.loads((hm.cfg_dir / "themes.json").read_text())
+    saved['last_checked'] = "2020-01-01T00:00:00"
+    (hm.cfg_dir / "themes.json").write_text(json.dumps(saved))
+
+    downloader = make_downloader(hm)
+    assert theme_server["sent"][-1] == {"etag": '"v1"'}
+    assert list(downloader.get_theme_list()) == ["hiviz"]
+
+
+@pytest.mark.parametrize("bad", [None, [], {"themes": []}])
+def test_bad_theme_list_keeps_the_old_one(pugwash, hm, theme_server, bad):
+    make_downloader(hm)
+
+    saved = json.loads((hm.cfg_dir / "themes.json").read_text())
+    saved['last_checked'] = "2020-01-01T00:00:00"
+    saved.pop('validators')
+    (hm.cfg_dir / "themes.json").write_text(json.dumps(saved))
+
+    theme_server["themes"] = bad
+    downloader = make_downloader(hm)
+    assert list(downloader.get_theme_list()) == ["hiviz"]

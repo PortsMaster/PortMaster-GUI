@@ -8,6 +8,7 @@ import harbourmaster
 from loguru import logger
 from harbourmaster import HarbourMaster
 from harbourmaster.i18n import _
+from harbourmaster.util import net
 from pugwash import PORTMASTER_VERSION, PORTMASTER_RELEASE_CHANNEL, PORTMASTER_MIN_VERSION, PORTMASTER_RELEASE_URL, PORTMASTER_RELEASE_VALUES, PORTMASTER_UPDATE_FREQUENCY
 
 
@@ -34,8 +35,20 @@ def portmaster_check_update(pm, config, temp_dir):
 
     if update_checked is None or harbourmaster.datetime_compare(update_checked) > PORTMASTER_UPDATE_FREQUENCY:
         update_checked_was_none = update_checked is None
+        ## With the ETag of the last download: a 304 (the copy kept in config.json) when it's the same.
+        update_cache = cfg_data.get('update_cache')
+        if not isinstance(update_cache, dict) or not isinstance(update_cache.get('data'), dict):
+            update_cache = {}
+
         try:
-            release_info = pm.run_task(harbourmaster.fetch_json, PORTMASTER_RELEASE_URL + 'version.json')
+            release_info, validators = pm.run_task(
+                net.fetch_json_if_changed, PORTMASTER_RELEASE_URL + 'version.json', update_cache.get('validators'))
+
+            if release_info is net.NOT_MODIFIED:
+                release_info = update_cache['data']
+
+            elif isinstance(release_info, dict):
+                cfg_data['update_cache'] = {'validators': validators, 'data': release_info}
 
         except Exception as err:
             logger.error(f'Unable to download {PORTMASTER_RELEASE_URL}version.json: {err}')

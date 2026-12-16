@@ -384,26 +384,26 @@
     "pylibs/harbourmaster/source/base.py:42"
   ],
   "Updating": [
-    "pylibs/harbourmaster/source/portmaster.py:70",
-    "pylibs/pugwash/theme.py:730"
+    "pylibs/harbourmaster/source/portmaster.py:123",
+    "pylibs/pugwash/theme.py:732"
   ],
   "Fetching latest info": [
-    "pylibs/harbourmaster/source/portmaster.py:74",
-    "pylibs/pugwash/theme.py:740"
+    "pylibs/harbourmaster/source/portmaster.py:127",
+    "pylibs/pugwash/theme.py:742"
   ],
   "Up to date.": [
-    "pylibs/harbourmaster/source/portmaster.py:114"
+    "pylibs/harbourmaster/source/portmaster.py:167"
   ],
   "Done.": [
-    "pylibs/harbourmaster/source/portmaster.py:231",
-    "pylibs/pugwash/theme.py:763"
+    "pylibs/harbourmaster/source/portmaster.py:285",
+    "pylibs/pugwash/theme.py:789"
   ],
   "Fetching info": [
-    "pylibs/harbourmaster/source/portmaster.py:263",
-    "pylibs/pugwash/theme.py:769"
+    "pylibs/harbourmaster/source/portmaster.py:317",
+    "pylibs/pugwash/theme.py:795"
   ],
   "Unable to find {port_name}.": [
-    "pylibs/harbourmaster/source/portmaster.py:484"
+    "pylibs/harbourmaster/source/portmaster.py:540"
   ],
   "Unable to download file. [{status_code}]": [
     "pylibs/harbourmaster/util/net.py:146"
@@ -1260,15 +1260,15 @@
     "pylibs/pugwash/theme.py:450"
   ],
   "Up to date already": [
-    "pylibs/pugwash/theme.py:737"
+    "pylibs/pugwash/theme.py:739"
   ],
   "You are switching from the {old_release_channel} to the {new_release_channel} version.\n\nDo you want to downgrade?": [
-    "pylibs/pugwash/update.py:79"
+    "pylibs/pugwash/update.py:92"
   ],
   "There is a new version of PortMaster ({portmaster_version})\n\nDo you want to upgrade?": [
-    "pylibs/pugwash/update.py:85"
+    "pylibs/pugwash/update.py:98"
   ],
   "Do you want to reinstall PortMaster?\n\nThis will reinstall from the {release_channel} channel to {portmaster_version}.": [
-    "pylibs/pugwash/update.py:90"
+    "pylibs/pugwash/update.py:103"
   ]
 }
