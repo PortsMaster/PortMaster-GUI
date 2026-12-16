@@ -19,7 +19,8 @@ def test_first_run_creates_config(hm, hm_dirs):
     cfg_dir = hm_dirs['tools_dir'] / "PortMaster" / "config"
 
     assert (cfg_dir / "config.json").is_file()
-    assert (cfg_dir / "ports_info.json").is_file()
+    ## Bundled (ports_info_data.py), not downloaded.
+    assert not (cfg_dir / "ports_info.json").exists()
     assert sorted(p.name for p in cfg_dir.glob("*.source.json")) == ["020_portmaster.source.json", "021_portmaster.multiverse.source.json"]
 
     config = json.loads((cfg_dir / "config.json").read_text())

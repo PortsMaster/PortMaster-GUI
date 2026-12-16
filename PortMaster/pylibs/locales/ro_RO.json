@@ -9,7 +9,6 @@
   "Download validation failed.": "Validarea descărcării a eșuat.",
   "Unable to download file.": "Nu s-a putut descărca fișierul.",
   "Loading Info.": "Se încarcă informațiile.",
-  "Fetching latest ports info data.": "Se obțin cele mai noi informații despre porturi.",
   "Fetching latest porters info.": "Se obțin cele mai noi informații despre porteri.",
   "Fetching latest port stats.": "Se obțin cele mai noi statistici ale porturilor.",
   "Installing Theme {download_name}.": "Se instalează tema {download_name}.",

@@ -36,7 +36,8 @@ class HarbourMaster(InfoMixin, PortsMixin, FeaturedMixin, InstallMixin, Runtimes
         'show_experimental': False,
         }
 
-    INFO_CHECK_INTERVAL = (60 * 60 * 1)
+    ## The PortMaster-Info files (stats, trends, porters): the stats change every 6 hours, the trends once a day.
+    INFO_CHECK_INTERVAL = (60 * 60 * 6)
 
     # Where the official sources moved to when they became PortMasterV3.
     LEGACY_SOURCE_URLS = {
@@ -44,9 +45,10 @@ class HarbourMaster(InfoMixin, PortsMixin, FeaturedMixin, InstallMixin, Runtimes
         'PortMaster Multiverse': "https://github.com/PortsMaster-MV/PortMaster-MV-New/releases/latest/download/ports.json",
         }
 
-    # This is the new way of checking files.
+    ## The PortMaster-Info files are fetched from raw.githubusercontent.com with the ETag of the last download:
+    ## the API's file list (PORT_INFO_JSON, no longer used) is limited to 60 requests an hour per IP address.
     PORT_INFO_JSON = "https://api.github.com/repos/PortsMaster/PortMaster-Info/git/trees/main?recursive=true"
-    PORT_INFO_URL  = "https://github.com/PortsMaster/PortMaster-Info/raw/main/"
+    PORT_INFO_URL  = "https://raw.githubusercontent.com/PortsMaster/PortMaster-Info/main/"
     # PORTS_INFO_URL          = PORT_INFO_URL + "ports_info.json"
     # FEATURED_PORTS_URL      = PORT_INFO_URL + "featured_ports.json"
     # FEATURED_IMAGES_ZIP_URL = PORT_INFO_URL + "featured_images.zip"

@@ -9,7 +9,6 @@
   "Download validation failed.": "Ошибка проверки загрузки.",
   "Unable to download file.": "Невозможно загрузить файл.",
   "Loading Info.": "Загрузка информации.",
-  "Fetching latest ports info data.": "Получение последней информации о портах.",
   "Fetching latest porters info.": "Получение последней информации о портерах.",
   "Fetching latest port stats.": "Получение последней статистики портов.",
   "Installing Theme {download_name}.": "Установка темы {download_name}.",

@@ -25,6 +25,7 @@ from pathlib import Path
 
 import pytest
 
+from harbourmaster.hm_info import clean_ports_info
 from harbourmaster.config import HM_SORT_ORDER
 from harbourmaster.util import net as hm_net
 ## Imported here, not in a fuzz case: on import it opens its log in HM_TOOLS_DIR/PortMaster
@@ -613,13 +614,13 @@ def test_fuzz_ports_dir(tmp_path, make_hm, hm_dirs, guard):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data if isinstance(data, bytes) else data.encode('utf-8', 'surrogatepass'))
 
-        (hm.cfg_dir / "ports_info.json").write_bytes(to_bytes(rng, ports_info))
+        ## Bundled now (ports_info_data.py), so a Python value rather than a file.
+        hm._PORTS_INFO = clean_ports_info(ports_info)
         stats = {"ports": {"testport.zip": 10, "sprout.zip": 3}}
         if rng.random() < 0.5:
             stats = mutate_any(rng, stats, outside)
         (hm.cfg_dir / "port_stats.json").write_bytes(to_bytes(rng, stats))
 
-        hm._PORTS_INFO = None
         hm._PORTS_DOWNLOAD = None
         case = (json.dumps(ports_info, default=str)[:300], sorted(layout))
 

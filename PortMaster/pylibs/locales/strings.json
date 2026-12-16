@@ -19,10 +19,10 @@
     "pylibs/harbourmaster/captain.py:132"
   ],
   "Loading...": [
-    "pylibs/harbourmaster/harbour.py:127"
+    "pylibs/harbourmaster/harbour.py:129"
   ],
   "Loading Sources.": [
-    "pylibs/harbourmaster/harbour.py:208"
+    "pylibs/harbourmaster/harbour.py:210"
   ],
   "Trending": [
     "pylibs/harbourmaster/hm_featured.py:57",
@@ -187,27 +187,24 @@
     "pylibs/harbourmaster/hm_featured.py:126"
   ],
   "Download validation failed.": [
-    "pylibs/harbourmaster/hm_info.py:241",
-    "pylibs/harbourmaster/hm_info.py:263",
-    "pylibs/harbourmaster/util/net.py:198"
+    "pylibs/harbourmaster/hm_info.py:242",
+    "pylibs/harbourmaster/hm_info.py:264",
+    "pylibs/harbourmaster/util/net.py:217"
   ],
   "Unable to download file.": [
-    "pylibs/harbourmaster/hm_info.py:258"
+    "pylibs/harbourmaster/hm_info.py:259"
   ],
   "Loading Info.": [
-    "pylibs/harbourmaster/hm_info.py:273"
-  ],
-  "Fetching latest ports info data.": [
-    "pylibs/harbourmaster/hm_info.py:294"
+    "pylibs/harbourmaster/hm_info.py:274"
   ],
   "Fetching latest porters info.": [
-    "pylibs/harbourmaster/hm_info.py:298"
+    "pylibs/harbourmaster/hm_info.py:295"
   ],
   "Fetching latest port stats.": [
-    "pylibs/harbourmaster/hm_info.py:302"
+    "pylibs/harbourmaster/hm_info.py:299"
   ],
   "Fetching latest port trends.": [
-    "pylibs/harbourmaster/hm_info.py:306"
+    "pylibs/harbourmaster/hm_info.py:303"
   ],
   "Installing Theme {download_name}.": [
     "pylibs/harbourmaster/hm_install.py:57"
@@ -299,7 +296,7 @@
     "pylibs/harbourmaster/hm_install.py:638"
   ],
   "Loading Ports.": [
-    "pylibs/harbourmaster/hm_ports.py:199"
+    "pylibs/harbourmaster/hm_ports.py:197"
   ],
   "Port {runtime} contains a bad runtime, game may not run correctly.": [
     "pylibs/harbourmaster/hm_runtimes.py:96"
@@ -395,37 +392,37 @@
     "pylibs/pugwash/theme.py:740"
   ],
   "Up to date.": [
-    "pylibs/harbourmaster/source/portmaster.py:68"
+    "pylibs/harbourmaster/source/portmaster.py:86"
   ],
   "Done.": [
-    "pylibs/harbourmaster/source/portmaster.py:183",
+    "pylibs/harbourmaster/source/portmaster.py:203",
     "pylibs/pugwash/theme.py:763"
   ],
   "Fetching info": [
-    "pylibs/harbourmaster/source/portmaster.py:215",
+    "pylibs/harbourmaster/source/portmaster.py:235",
     "pylibs/pugwash/theme.py:769"
   ],
   "Unable to find {port_name}.": [
-    "pylibs/harbourmaster/source/portmaster.py:436"
+    "pylibs/harbourmaster/source/portmaster.py:456"
   ],
   "Unable to download file. [{status_code}]": [
-    "pylibs/harbourmaster/util/net.py:127"
+    "pylibs/harbourmaster/util/net.py:146"
   ],
   "Downloading {file_url} - ({total_length_mb})": [
-    "pylibs/harbourmaster/util/net.py:143"
+    "pylibs/harbourmaster/util/net.py:162"
   ],
   "Downloading file.": [
-    "pylibs/harbourmaster/util/net.py:155",
-    "pylibs/harbourmaster/util/net.py:169"
+    "pylibs/harbourmaster/util/net.py:174",
+    "pylibs/harbourmaster/util/net.py:188"
   ],
   "Download failed: {err}": [
-    "pylibs/harbourmaster/util/net.py:186"
+    "pylibs/harbourmaster/util/net.py:205"
   ],
   "Passed file validation.": [
-    "pylibs/harbourmaster/util/net.py:204"
+    "pylibs/harbourmaster/util/net.py:223"
   ],
   "Unable to validate download.": [
-    "pylibs/harbourmaster/util/net.py:209"
+    "pylibs/harbourmaster/util/net.py:228"
   ],
   "Unknown IP": [
     "pylibs/pugwash/app.py:254",

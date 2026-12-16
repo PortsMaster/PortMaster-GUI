@@ -5,7 +5,7 @@ import shutil
 from harbourmaster.i18n import _
 from loguru import logger
 from .info import is_safe_port_item
-from .util import calculate_git_blob_sha_data, calculate_git_blob_sha_file, datetime_compare, download, fetch_data, fetch_text, json_safe_load, json_safe_loads, name_cleaner
+from .util import calculate_git_blob_sha_data, calculate_git_blob_sha_file, datetime_compare, download, fetch_data, fetch_data_if_changed, fetch_text, json_safe_load, json_safe_loads, name_cleaner, NOT_MODIFIED
 
 
 def _is_port_name(name):
@@ -157,9 +157,10 @@ class InfoMixin:
     """
 
     def ports_info(self):
+        ## Bundled (ports_info_data.py), and only imported when a script or port.json needs it.
         if self._PORTS_INFO is None:
-            with open(self.cfg_dir / "ports_info.json", 'r') as fh:
-                self._PORTS_INFO = clean_ports_info(json_safe_load(fh))
+            from .ports_info_data import PORTS_INFO
+            self._PORTS_INFO = clean_ports_info(PORTS_INFO)
 
         return self._PORTS_INFO
 
@@ -289,10 +290,6 @@ class InfoMixin:
         # These are the base files, and empty versions that are safe.
         base_check_files = [
             (
-                "ports_info.json",
-                '{"items": {}, "md5": {}, "ports": {}, "portsmd_fix": {}}',
-                _("Fetching latest ports info data.")),
-            (
                 "porters.json",
                 '{}',
                 _("Fetching latest porters info.")),
@@ -318,10 +315,14 @@ class InfoMixin:
             with open(local_file, 'w') as fh:
                 fh.write(base_data)
 
-        ## The hand-made featured lists and their banners (featured_ports.json, featured_images.zip and the
-        ## images/ folder), which older PortMasters downloaded: Featured Ports and Discover are made from the
-        ## download charts now (port_trends.json), so the copies left behind go.
-        self._remove_old_featured_files()
+            ## Its ETag was for the file that's gone: a 304 would leave the empty one.
+            if isinstance(self.cfg_data.get('info-validators'), dict):
+                self.cfg_data['info-validators'].pop(file_name, None)
+
+        ## Files older PortMasters downloaded: the hand-made featured lists and their banners (featured_ports.json,
+        ## featured_images.zip and the images/ folder; Featured Ports and Discover are made from the download charts
+        ## now), and ports_info.json (bundled now).
+        self._remove_old_info_files()
 
         # Delete some old config keys.
         if "featured_ports_checked" in self.cfg_data:
@@ -348,64 +349,48 @@ class InfoMixin:
             # Too soon.
             return
 
-        # Fetch the github api tree data for the PortMaster-Info repo.
-        port_info_json_raw = fetch_text(self.PORT_INFO_JSON)
-        if port_info_json_raw is None:
-            # Things are broken, probably muOS, put it in offline mode.
-            self.config['offline'] = True
-            return
+        ## Each file from raw.githubusercontent.com with the ETag of its last download: a 304 when it's the same.
+        validators = self.cfg_data.get('info-validators')
+        if not isinstance(validators, dict):
+            validators = {}
 
-        port_info_json = json_safe_loads(port_info_json_raw)
-        if port_info_json is None or not isinstance(port_info_json, dict) or 'tree' not in port_info_json:
-            logger.error(f"Unable to fetch a sensible version of {self.PORT_INFO_JSON}, aborting: {port_info_json_raw}")
-            return
-
-        # Build up the database of the files.
-        port_info_info = {}
-        for item in port_info_json['tree']:
-            if item['type'] != 'blob':
-                continue
-
-            if item['path'].startswith('.'):
-                continue
-
-            file_name = item['path']
-
-            port_info_info[file_name] = {
-                'sha':  item['sha'],
-                'size': item['size'],
-                'url':  self.PORT_INFO_URL + item['path'],
-                'updated': False,
-                }
-
-        # Check the base files.
+        failed = 0
         for file_name, base_data, info_message in base_check_files:
-            if file_name not in port_info_info:
-                continue
-
             local_file = self.cfg_dir / file_name
-
-            local_sha = calculate_git_blob_sha_file(local_file)
-            logger.debug(f"{file_name}: {local_sha} vs {port_info_info[file_name]['sha']}")
-            if local_sha == port_info_info[file_name]['sha']:
-                continue
+            sent = validators.get(file_name)
 
             self.callback.message("  - {}".format(info_message))
+            data, new_validators = fetch_data_if_changed(self.PORT_INFO_URL + file_name, sent)
+            if data is NOT_MODIFIED:
+                continue
+
+            if data is None or json_safe_loads(data.decode('utf-8', errors='replace')) is None:
+                ## Keep the old file, and try again next time.
+                failed += 1
+                validators.pop(file_name, None)
+                continue
 
             local_file.parent.mkdir(0o755, exist_ok=True, parents=True)
+            temp_file = local_file.with_name(local_file.name + ".tmp")
+            with temp_file.open("wb") as fh:
+                fh.write(data)
+            temp_file.replace(local_file)
 
-            port_info_info[file_name]['updated'] = self.load_info_fetch_remote(
-                local_file,
-                port_info_info[file_name]['url'],
-                port_info_info[file_name]['size'],
-                port_info_info[file_name]['sha'])
+            validators[file_name] = new_validators
+
+        self.cfg_data['info-validators'] = validators
+
+        if failed == len(base_check_files):
+            ## Nothing could be fetched: no network (or it's broken, muOS did that), so the sources don't try either.
+            self.config['offline'] = True
+            return
 
         self.cfg_data['last-info-check'] = datetime.datetime.now().isoformat()
 
         return
 
-    def _remove_old_featured_files(self):
-        for name in ("featured_ports.json", "featured_images.zip"):
+    def _remove_old_info_files(self):
+        for name in ("featured_ports.json", "featured_images.zip", "ports_info.json"):
             old_file = self.cfg_dir / name
             if old_file.is_file():
                 old_file.unlink()

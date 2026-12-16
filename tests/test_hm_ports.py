@@ -7,6 +7,7 @@ import json
 
 import pytest
 
+from harbourmaster.hm_info import clean_ports_info
 from harbourmaster import util
 
 from conftest import basic_port_files, write_port_zip
@@ -36,8 +37,8 @@ PORTS_INFO = {
 def set_ports_info(hm, data=None, **changes):
     data = json.loads(json.dumps(data or PORTS_INFO))
     data.update(changes)
-    (hm.cfg_dir / "ports_info.json").write_text(json.dumps(data))
-    hm._PORTS_INFO = None
+    ## Bundled (ports_info_data.py): put in place of it.
+    hm._PORTS_INFO = clean_ports_info(data)
     return data
 
 

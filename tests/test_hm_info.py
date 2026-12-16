@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 #
-# HarbourMaster.load_info(): the PortMaster-Info files (ports_info.json, porters.json,
-# port stats, featured ports), fetched through the GitHub tree API.
+# HarbourMaster.load_info(): the PortMaster-Info files (porters.json, port stats and trends), fetched from
+# raw.githubusercontent.com with each file's ETag; and ports_info (bundled in ports_info_data.py).
 
 import io
 import json
@@ -9,23 +9,21 @@ import zipfile
 
 import pytest
 
-from harbourmaster import hm_info
+from harbourmaster import hm_info, ports_info_data
+from harbourmaster.util import NOT_MODIFIED
 from harbourmaster.util import calculate_git_blob_sha_data, calculate_git_blob_sha_file
 
 
 class FakeInfoRepo:
-    """PortMaster-Info as the tree API and raw downloads see it."""
-    def __init__(self, monkeypatch, temp_dir):
+    """PortMaster-Info as raw.githubusercontent.com serves it: an ETag per file, and a 304 when it's sent back."""
+    def __init__(self, monkeypatch):
         self.files = {}
-        self.tree_text = None
         self.fetched = []
-        self.downloaded = []
+        self.sent = {}
         self.corrupt = set()
-        self.temp_dir = temp_dir
+        self.down = False
 
-        monkeypatch.setattr(hm_info, "fetch_text", self.fetch_text)
-        monkeypatch.setattr(hm_info, "fetch_data", self.fetch_data)
-        monkeypatch.setattr(hm_info, "download", self.download)
+        monkeypatch.setattr(hm_info, "fetch_data_if_changed", self.fetch)
 
     def add(self, path, data):
         if isinstance(data, str):
@@ -33,42 +31,31 @@ class FakeInfoRepo:
 
         self.files[path] = data
 
-    def _path(self, url):
-        return url.split("/raw/main/", 1)[1]
+    @staticmethod
+    def etag(data):
+        return '"' + calculate_git_blob_sha_data(data) + '"'
 
-    def fetch_text(self, url):
-        self.fetched.append(url)
-        if self.tree_text is not None:
-            return self.tree_text
+    def fetch(self, url, validators=None):
+        path = url.split("/PortMaster-Info/main/", 1)[1]
+        self.fetched.append(path)
+        self.sent[path] = validators
 
-        return json.dumps({'tree': [{'type': 'tree', 'path': 'images', 'sha': 'x', 'size': 0}, {'type': 'blob', 'path': '.github/x.yml', 'sha': 'x', 'size': 1}] + [
-            {'type': 'blob', 'path': path, 'sha': calculate_git_blob_sha_data(data), 'size': len(data)}
-            for path, data in self.files.items()]})
-
-    def _data(self, path):
         data = self.files.get(path)
-        if data is not None and path in self.corrupt:
-            data = data + b"corrupted"
+        if self.down or data is None:
+            return None, {}
 
-        return data
+        if validators and validators.get('etag') == self.etag(data):
+            return NOT_MODIFIED, validators
 
-    def fetch_data(self, url):
-        self.fetched.append(url)
-        return self._data(self._path(url))
+        if path in self.corrupt:
+            data = b"{broken"
 
-    def download(self, file_name, url, callback=None, no_check=False):
-        self.downloaded.append(url)
-        data = self._data(self._path(url))
-        if data is None:
-            return None
-
-        file_name.write_bytes(data)
-        return file_name
+        return data, {"etag": self.etag(data)}
 
 
 @pytest.fixture
-def info_repo(monkeypatch, hm_dirs):
-    return FakeInfoRepo(monkeypatch, hm_dirs['temp_dir'])
+def info_repo(monkeypatch):
+    return FakeInfoRepo(monkeypatch)
 
 
 @pytest.fixture
@@ -95,7 +82,8 @@ def zip_bytes(files):
 def test_base_files_are_created(hm):
     cfg_dir = hm.cfg_dir
 
-    assert json.loads((cfg_dir / "ports_info.json").read_text()) == {"items": {}, "md5": {}, "ports": {}, "portsmd_fix": {}}
+    ## Bundled now.
+    assert not (cfg_dir / "ports_info.json").exists()
     assert json.loads((cfg_dir / "porters.json").read_text()) == {}
     assert json.loads((cfg_dir / "port_stats.json").read_text()) == {"ports": {}, "total_downloads": 0}
     assert json.loads((cfg_dir / "port_trends.json").read_text()) == {}
@@ -121,12 +109,18 @@ def test_old_config_keys_are_dropped(hm):
         assert key not in hm.cfg_data
 
 
-@pytest.mark.parametrize("contents", ["", "not json", "null"])
-def test_bad_ports_info_falls_back_to_empty(hm, contents):
-    (hm.cfg_dir / "ports_info.json").write_text(contents)
+def set_ports_info(monkeypatch, hm, data):
+    monkeypatch.setattr(ports_info_data, "PORTS_INFO", data)
     hm._PORTS_INFO = None
 
-    assert hm.ports_info() == {"items": {}, "md5": {}, "ports": {}, "portsmd_fix": {}}
+
+def test_bundled_ports_info(hm):
+    hm._PORTS_INFO = None
+    info = hm.ports_info()
+
+    assert len(info["items"]) > 500 and len(info["ports"]) > 250
+    ## Nothing in it is dropped by the cleaning.
+    assert info == hm_info.clean_ports_info(ports_info_data.PORTS_INFO)
 
 
 @pytest.mark.parametrize("contents", ["", "{]", "null"])
@@ -173,25 +167,46 @@ def test_offline_does_not_fetch(hm, info_repo):
 
 
 def test_fetch_new_files(info_hm, info_repo):
-    info_repo.add("ports_info.json", '{"items": {"a.sh": ["a.zip"]}, "md5": {}, "ports": {}, "portsmd_fix": {}}')
     info_repo.add("porters.json", '{"klops": {}}')
-    info_repo.add("README.md", "not wanted")
-
+    info_repo.add("port_stats.json", '{"ports": {"a.zip": 3}, "total_downloads": 3}')
+    info_repo.add("ports_info.json", '{"items": {}}')
     info_hm.load_info()
 
     cfg_dir = info_hm.cfg_dir
     assert json.loads((cfg_dir / "porters.json").read_text()) == {"klops": {}}
-    assert "a.sh" in json.loads((cfg_dir / "ports_info.json").read_text())['items']
-    ## Only the files PortMaster uses.
-    assert not (cfg_dir / "README.md").exists()
+    assert json.loads((cfg_dir / "port_stats.json").read_text())["ports"] == {"a.zip": 3}
+    ## Only the files PortMaster uses: ports_info.json is bundled.
+    assert sorted(info_repo.fetched) == ["port_stats.json", "port_trends.json", "porters.json"]
+    assert not (cfg_dir / "ports_info.json").exists()
+    assert not list(cfg_dir.glob("*.tmp"))
     assert info_hm.cfg_data['last-info-check']
+    assert info_hm.cfg_data['info-validators']["porters.json"] == {"etag": info_repo.etag(b'{"klops": {}}')}
 
 
-def test_unchanged_files_are_not_fetched(info_hm, info_repo):
-    info_repo.add("porters.json", (info_hm.cfg_dir / "porters.json").read_bytes())
+def test_unchanged_files_get_a_304(info_hm, info_repo):
+    info_repo.add("porters.json", '{"klops": {}}')
     info_hm.load_info()
 
-    assert info_repo.fetched == [info_hm.PORT_INFO_JSON]
+    info_hm.cfg_data['last-info-check'] = "2020-01-01T00:00:00"
+    (info_hm.cfg_dir / "porters.json").write_text('{"local": {}}')
+    info_hm.load_info()
+
+    ## The ETag went back, and the 304 kept the file.
+    assert info_repo.sent["porters.json"] == {"etag": info_repo.etag(b'{"klops": {}}')}
+    assert json.loads((info_hm.cfg_dir / "porters.json").read_text()) == {"local": {}}
+
+
+def test_no_etag_without_the_file(info_hm, info_repo):
+    info_repo.add("porters.json", '{"klops": {}}')
+    info_hm.load_info()
+
+    ## Deleted: fetched again, whole.
+    (info_hm.cfg_dir / "porters.json").unlink()
+    info_hm.cfg_data['last-info-check'] = "2020-01-01T00:00:00"
+    info_hm.load_info()
+
+    assert info_repo.sent["porters.json"] is None
+    assert json.loads((info_hm.cfg_dir / "porters.json").read_text()) == {"klops": {}}
 
 
 def test_checked_recently_does_not_fetch(info_hm, info_repo):
@@ -206,94 +221,69 @@ def test_checked_long_ago_fetches(info_hm, info_repo):
     info_hm.cfg_data['last-info-check'] = "2020-01-01T00:00:00"
     info_hm.load_info()
 
-    assert info_repo.fetched == [info_hm.PORT_INFO_JSON]
+    assert len(info_repo.fetched) == 3
 
 
-def test_tree_unavailable_goes_offline(info_hm, monkeypatch):
-    ## A failed tree fetch (no network, or the API's rate limit) switches the whole
-    ## session to offline: the port sources don't update either.
-    monkeypatch.setattr(hm_info, "fetch_text", lambda url: None)
+def test_checked_every_6_hours(info_hm, info_repo):
+    import datetime
+    info_hm.cfg_data['last-info-check'] = (datetime.datetime.now() - datetime.timedelta(hours=5)).isoformat()
+    info_hm.load_info()
+    assert info_repo.fetched == []
+
+    info_hm.cfg_data['last-info-check'] = (datetime.datetime.now() - datetime.timedelta(hours=7)).isoformat()
+    info_hm.load_info()
+    assert len(info_repo.fetched) == 3
+
+
+def test_nothing_fetched_goes_offline(info_hm, info_repo):
+    ## No network: the port sources don't try either.
+    info_repo.down = True
     info_hm.load_info()
 
     assert info_hm.config['offline'] is True
     assert 'last-info-check' not in info_hm.cfg_data
 
 
-@pytest.mark.parametrize("tree_text", ["not json", "[]", '{"no": "tree"}', "null"])
-def test_bad_tree_is_ignored(info_hm, info_repo, tree_text, log_errors):
-    info_repo.tree_text = tree_text
+def test_one_missing_file_is_not_offline(info_hm, info_repo):
+    ## The API's rate limit used to put PortMaster offline; a file that fails now only keeps its old copy.
+    info_repo.add("porters.json", '{"klops": {}}')
     info_hm.load_info()
 
     assert info_hm.config['offline'] is False
-    assert 'last-info-check' not in info_hm.cfg_data
-    assert any("Unable to fetch a sensible version" in message for message in log_errors)
+    assert info_hm.cfg_data['last-info-check']
+    assert json.loads((info_hm.cfg_dir / "porters.json").read_text()) == {"klops": {}}
+    assert json.loads((info_hm.cfg_dir / "port_stats.json").read_text()) == {"ports": {}, "total_downloads": 0}
 
 
-def test_failed_small_download_keeps_the_old_file(info_hm, info_repo, callback):
+def test_bad_download_keeps_the_old_file(info_hm, info_repo):
     info_repo.add("porters.json", '{"new": {}}')
     info_repo.corrupt.add("porters.json")
     info_hm.load_info()
 
     assert json.loads((info_hm.cfg_dir / "porters.json").read_text()) == {}
-    assert "Download validation failed." in callback.messages
+    ## No ETag kept for it: fetched whole next time.
+    assert "porters.json" not in info_hm.cfg_data['info-validators']
 
 
-def test_missing_small_download(info_hm, info_repo, callback, monkeypatch):
-    info_repo.add("porters.json", '{"new": {}}')
-    monkeypatch.setattr(hm_info, "fetch_data", lambda url: None)
+def test_bad_saved_validators(info_hm, info_repo):
+    info_repo.add("porters.json", '{"klops": {}}')
+    info_hm.cfg_data['info-validators'] = ["junk"]
     info_hm.load_info()
 
-    assert json.loads((info_hm.cfg_dir / "porters.json").read_text()) == {}
-    assert "Unable to download file." in callback.messages
-
-
-def big(text):
-    ## Over 1MB: downloaded with a progress bar rather than fetched.
-    return text + " " * (1024 * 1024 + 1)
-
-
-def test_big_download(info_hm, info_repo):
-    info_repo.add("ports_info.json", big('{"items": {}, "md5": {}, "ports": {"big.zip": {}}, "portsmd_fix": {}}'))
-    info_hm.load_info()
-
-    local = info_hm.cfg_dir / "ports_info.json"
-    assert "big.zip" in json.loads(local.read_text())['ports']
-    assert len(info_repo.downloaded) == 1
-    ## The temp copy is cleaned up.
-    assert not (info_hm.temp_dir / "ports_info.json").exists()
-
-
-def test_big_download_failure(info_hm, info_repo, monkeypatch):
-    info_repo.add("ports_info.json", big("{}"))
-    monkeypatch.setattr(hm_info, "download", lambda *args, **kwargs: None)
-
-    before = (info_hm.cfg_dir / "ports_info.json").read_text()
-    info_hm.load_info()
-    assert (info_hm.cfg_dir / "ports_info.json").read_text() == before
-
-
-def test_big_download_validation_failure_keeps_the_old_file(info_hm, info_repo, callback):
-    ## It deleted the bad download and then copied it over the old file: FileNotFoundError.
-    info_repo.add("ports_info.json", big("{}"))
-    info_repo.corrupt.add("ports_info.json")
-
-    before = (info_hm.cfg_dir / "ports_info.json").read_text()
-    info_hm.load_info()
-
-    assert (info_hm.cfg_dir / "ports_info.json").read_text() == before
-    assert "Download validation failed." in callback.messages
+    assert json.loads((info_hm.cfg_dir / "porters.json").read_text()) == {"klops": {}}
 
 
 ################################################################################
-## Featured ports: made from the download charts, the old files aren't fetched and go
+## Featured ports: made from the download charts, the old files aren't fetched and go (ports_info.json too)
 def test_old_featured_files_are_removed(hm):
     (hm.cfg_dir / "featured_ports.json").write_text("[]")
     (hm.cfg_dir / "featured_images.zip").write_bytes(b"zip")
     (hm.cfg_dir / "featured_ports").mkdir(exist_ok=True)
     (hm.cfg_dir / "featured_ports" / "banner.jpg").write_bytes(b"jpg")
+    (hm.cfg_dir / "ports_info.json").write_text("{}")
     hm.load_info()
 
-    for name in ("featured_ports.json", "featured_images.zip", "featured_ports"):
+    for name in ("featured_ports.json", "featured_images.zip", "featured_ports", "ports_info.json"):
         assert not (hm.cfg_dir / name).exists(), name
 
 
@@ -305,7 +295,7 @@ def test_featured_files_are_not_fetched(info_hm, info_repo):
     info_hm.load_info()
 
     assert (info_hm.cfg_dir / "port_trends.json").read_bytes() == b'{"version": 1}'
-    assert not any("featured" in url or "/images/" in url for url in info_repo.fetched + info_repo.downloaded)
+    assert not any("featured" in path or "images/" in path for path in info_repo.fetched)
     assert not (info_hm.cfg_dir / "featured_ports").exists()
 
 
@@ -340,9 +330,9 @@ def test_git_blob_sha_file(tmp_path):
     assert calculate_git_blob_sha_file(tmp_path / "missing") is None
 
 
-def test_ports_info_with_bad_values_is_cleaned(hm):
-    ## A bad copy of ports_info.json stopped PortMaster starting.
-    (hm.cfg_dir / "ports_info.json").write_text(json.dumps({
+def test_ports_info_with_bad_values_is_cleaned(hm, monkeypatch):
+    ## A bad copy of ports_info.json stopped PortMaster starting (it was downloaded then).
+    set_ports_info(monkeypatch, hm, {
         "items": {"Good.sh": "good.zip", "Shared.sh": ["a.zip", 1, "b.zip"], "Bad.sh": 5, "Nameless.sh": "\u202e", "Empty.sh": []},
         "md5": {"abc": "Good.sh", "def": 1},
         "ports": {
@@ -355,8 +345,7 @@ def test_ports_info_with_bad_values_is_cleaned(hm):
             "list.zip": ["x"],
             },
         "portsmd_fix": {"cebion": ["Cebion"], "x": 1},
-        }))
-    hm._PORTS_INFO = None
+        })
 
     info = hm.ports_info()
 
@@ -367,10 +356,9 @@ def test_ports_info_with_bad_values_is_cleaned(hm):
     assert info["portsmd_fix"] == {"cebion": ["Cebion"]}
 
 
-@pytest.mark.parametrize("contents", ["[]", '"x"', '{"items": [], "ports": 1}', "[" * 100000])
-def test_ports_info_wrong_shape(hm, contents):
-    (hm.cfg_dir / "ports_info.json").write_text(contents)
-    hm._PORTS_INFO = None
+@pytest.mark.parametrize("contents", [[], "x", None, {"items": [], "ports": 1}])
+def test_ports_info_wrong_shape(hm, monkeypatch, contents):
+    set_ports_info(monkeypatch, hm, contents)
 
     assert hm.ports_info() == {"items": {}, "md5": {}, "ports": {}, "portsmd_fix": {}}
     hm.load_ports()

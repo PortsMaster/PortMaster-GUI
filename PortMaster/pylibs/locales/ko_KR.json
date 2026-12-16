@@ -9,7 +9,6 @@
   "Download validation failed.": "다운로드 검증에 실패했습니다.",
   "Unable to download file.": "파일을 다운로드할 수 없습니다.",
   "Loading Info.": "정보 불러오는 중",
-  "Fetching latest ports info data.": "최신 포트 정보를 가져오는 중입니다.",
   "Fetching latest porters info.": "최신 포터 정보를 가져오는 중입니다.",
   "Fetching latest port stats.": "최신 포트 통계를 가져오는 중입니다.",
   "Installing Theme {download_name}.": "{download_name} 테마를 설치 중",

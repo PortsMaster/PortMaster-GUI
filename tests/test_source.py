@@ -401,7 +401,12 @@ class ConditionalResponse:
         self.status_code = status_code
         self._data = data
         self.headers = headers or {}
-        self.content = data if isinstance(data, bytes) else b''
+        if isinstance(data, bytes):
+            self.content = data
+        elif isinstance(data, Exception):
+            self.content = b'not json'
+        else:
+            self.content = json.dumps(data).encode()
 
     def json(self):
         if isinstance(self._data, Exception):
