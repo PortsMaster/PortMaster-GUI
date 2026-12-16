@@ -557,7 +557,7 @@ def secret_options(scene_gui, monkeypatch):
 
 def test_secret_options_listed(scene_gui, secret_options):
     ids = secret_options.tags['option_list'].options
-    for option in ('release-alpha', 'toggle-all', 'toggle-cwtbe', 'toggle-debug', 'delete-config', 'delete-runtimes'):
+    for option in ('release-alpha', 'toggle-all', 'debugging', 'delete-config', 'delete-runtimes'):
         assert option in ids, option
 
 
@@ -586,20 +586,45 @@ def test_secret_toggle_all(scene_gui, secret_options, monkeypatch):
     assert option_text(secret_options, 'toggle-all') == "All Ports: Enabled"
 
 
+@pytest.fixture
+def debugging(scene_gui, secret_options, monkeypatch):
+    choose(scene_gui, monkeypatch, 'debugging')
+    scene = top(scene_gui)
+    assert type(scene).__name__ == "DebuggingScene"
+    return scene
+
+
 @pytest.mark.parametrize("option, flag, label", [
+    ('toggle-splash', "skip_all_the_splashes_flag", "Skip Splash Screen: "),
     ('toggle-cwtbe', "cwtbe_flag", "CWTBE Mode: "),
     ('toggle-debug', "debug_all_the_things_flag", "Debug Mode: "),
     ])
-def test_secret_flags(scene_gui, secret_options, monkeypatch, option, flag, label):
+def test_debugging_flags(scene_gui, debugging, monkeypatch, option, flag, label):
     flag_file = scene_gui.hm.tools_dir / "PortMaster" / flag
 
     choose(scene_gui, monkeypatch, option)
     assert flag_file.is_file()
-    assert option_text(secret_options, option) == label + "Enabled"
+    assert option_text(debugging, option) == label + "Enabled"
 
     choose(scene_gui, monkeypatch, option)
     assert not flag_file.exists()
-    assert option_text(secret_options, option) == label + "Disabled"
+    assert option_text(debugging, option) == label + "Disabled"
+
+
+@pytest.mark.parametrize("option, full", [('refresh-all', True), ('refresh-some', False)])
+def test_debugging_refresh_quits(scene_gui, debugging, monkeypatch, option, full):
+    refreshed = []
+    monkeypatch.setattr(scene_gui.hm, "force_data_refresh", lambda full: refreshed.append(full))
+
+    choose(scene_gui, monkeypatch, option)
+    assert refreshed == [full]
+    assert "PortMaster will now quit" in scene_gui.boxes[-1]
+    assert scene_gui.events.running is False
+
+
+def test_debugging_back(scene_gui, debugging, secret_options, monkeypatch):
+    press(scene_gui, monkeypatch, 'B')
+    assert top(scene_gui) is secret_options
 
 
 def test_secret_delete_runtimes(scene_gui, secret_options, monkeypatch):
@@ -619,6 +644,8 @@ def test_secret_delete_config(scene_gui, secret_options, monkeypatch):
 
     assert not scene_gui.hm.cfg_dir.exists()
     assert scene_gui.events.running is False
+    ## Quits: no restart, so the next start is a first one.
+    assert not (scene_gui.hm.tools_dir / "PortMaster" / ".pugwash-reboot").exists()
 
 
 def test_secret_delete_config_already_gone(scene_gui, secret_options, monkeypatch):

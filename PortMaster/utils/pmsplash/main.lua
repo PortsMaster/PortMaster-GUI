@@ -24,8 +24,11 @@ local boatImage
 local logoShader
 
 -- Wait for signal
-local fileCheckInterval = 0.5  -- Check every 0.5 seconds
-local timeSinceLastCheck = -2.25  -- wait 2.0 seconds before checking for the file
+-- PortMaster waits for the splash to close before opening its window, so once the logo and the text are in
+-- (2.3 seconds) it checks often.
+local minShowTime = 2.3
+local fileCheckInterval = 0.05
+local timeSinceLastCheck = -minShowTime
 local fileFound = false
 
 
@@ -58,32 +61,31 @@ end
 
 
 local function startBlackHoleClose()
-    -- Scale down the text with black hole animation
+    -- Scale down the text, then close the black hole (PortMaster keeps loading meanwhile)
     Timer.tween(0.5, text, {scale = 0}, 'in-back')
 
-    -- Wait 0.5 seconds, then run the black hole animation
     Timer.after(0.5, function()
         Timer.tween(0.5, blackhole, {radius = 0}, 'out-cubic')
+    end)
 
-        -- After the black hole animation, delete the file and quit
-        Timer.after(0.5, function()
-            -- Detect the path where main.lua is located
-            local mainPath = love.filesystem.getSource()
-            local filePath = mainPath .. "/stopsplash"  -- Construct full path to 'stopsplash'
+    -- After the black hole animation, delete the file and quit
+    Timer.after(1.0, function()
+        -- Detect the path where main.lua is located
+        local mainPath = love.filesystem.getSource()
+        local filePath = mainPath .. "/stopsplash"  -- Construct full path to 'stopsplash'
 
-            print("Attempting to delete file at path: " .. filePath)
+        print("Attempting to delete file at path: " .. filePath)
 
-            -- Use os.remove directly
-            local success, err = os.remove(filePath)
-            if success then
-                print("File 'stopsplash' deleted successfully.")
-            else
-                print("Failed to delete file: ", err)
-            end
+        -- Use os.remove directly
+        local success, err = os.remove(filePath)
+        if success then
+            print("File 'stopsplash' deleted successfully.")
+        else
+            print("Failed to delete file: ", err)
+        end
 
-            -- Quit the game
-            love.event.quit()
-        end)
+        -- Quit the game
+        love.event.quit()
     end)
 end
 
@@ -340,7 +342,7 @@ local function checkFileSignal(dt)
     if timeSinceLastCheck >= fileCheckInterval then
         timeSinceLastCheck = 0  -- Reset the timer
 
-        if love.filesystem.getInfo("stopsplash") then
+        if not fileFound and love.filesystem.getInfo("stopsplash") then
             fileFound = true
             startBlackHoleClose()  -- Start the black hole animation when file is found
         end

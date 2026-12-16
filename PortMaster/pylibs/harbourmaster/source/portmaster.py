@@ -89,6 +89,34 @@ class PortMasterV3(BaseSource):
 
         temp_file.replace(file_name)
 
+    def force_refresh(self, full):
+        """
+        For testing downloads (secret options): the next start fetches this source again.
+
+        full: everything, as on a first start (ports.json and images.zip, nothing sent to say what's cached).
+        Otherwise a few changes: ports.json without its ETag, and the first two images.NNN.zip.
+        """
+        self._config['last_checked'] = None
+        self._config.pop('validators', None)
+
+        if full:
+            ## An old cache version: downloaded whole, images.zip too (BaseSource).
+            self._config['version'] = 0
+
+        elif self._images_json_file.is_file():
+            with open(self._images_json_file, 'r') as fh:
+                images_data = json_safe_load(fh)
+
+            if isinstance(images_data, dict):
+                for name in ('images.000.zip', 'images.001.zip'):
+                    if isinstance(images_data.get(name), dict):
+                        images_data[name]['md5'] = None
+
+                with open(self._images_json_file, 'w') as fh:
+                    json.dump(images_data, fh, indent=4)
+
+        self.save()
+
     ## Updating from ports.json
     def update(self):
         if self.hm.callback is not None:

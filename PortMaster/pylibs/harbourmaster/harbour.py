@@ -201,6 +201,30 @@ class HarbourMaster(InfoMixin, PortsMixin, FeaturedMixin, InstallMixin, Runtimes
         with open(self.runtimes_file, 'w') as fh:
             json.dump(self.runtimes_info, fh, indent=4, sort_keys=True)
 
+    def force_data_refresh(self, full):
+        """
+        For testing downloads (secret options): the next start fetches PortMaster's data again, as a first start
+        does (full) or as one with a few updates (a new ports.json and two images.NNN.zip). Settings are kept.
+        """
+        ## Checked again (a few updates: with their ETags, so only what changed is downloaded).
+        for key in ('last-info-check', 'update_checked'):
+            self.cfg_data.pop(key, None)
+
+        if full:
+            for key in ('info-validators', 'update_cache'):
+                self.cfg_data.pop(key, None)
+
+        ## The info files are downloaded whole without their ETags; the theme list is fetched again too.
+        themes_file = self.cfg_dir / "themes.json"
+        if full and themes_file.is_file():
+            themes_file.unlink()
+
+        self.save_config()
+
+        for source in self.sources.values():
+            if hasattr(source, 'force_refresh'):
+                source.force_refresh(full)
+
     def load_sources(self):
         source_files = list(self.cfg_dir.glob('*.source.json'))
         source_files.sort()
