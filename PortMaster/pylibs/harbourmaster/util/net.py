@@ -49,6 +49,56 @@ def fetch_json(url):
         return None
 
 
+## fetch_json_if_changed's answer when the server says the file hasn't changed.
+NOT_MODIFIED = object()
+
+
+def fetch_json_if_changed(url, validators=None):
+    """
+    url's json, unless the server says it hasn't changed since an earlier fetch: validators are what that fetch
+    returned ({"etag", "last_modified"}), sent as If-None-Match / If-Modified-Since. GitHub's release downloads
+    answer 304 then, so an unchanged ports.json costs a small request instead of the whole file.
+
+    Returns (data, validators): data is the json, NOT_MODIFIED, or None on failure; validators are the ones to
+    keep for next time ({} when the server sent none: then every fetch is a full one, as before).
+    """
+    headers = {}
+    if isinstance(validators, dict):
+        if isinstance(validators.get('etag'), str) and validators['etag']:
+            headers['If-None-Match'] = validators['etag']
+        if isinstance(validators.get('last_modified'), str) and validators['last_modified']:
+            headers['If-Modified-Since'] = validators['last_modified']
+
+    try:
+        r = requests.get(url, headers=headers, timeout=20)
+
+    except requests.RequestException as err:
+        logger.error(f"Failed to download {url!r}: {err}")
+        return None, {}
+
+    if r.status_code == 304 and headers:
+        return NOT_MODIFIED, validators
+
+    if r.status_code != 200:
+        logger.error(f"Failed to download {url!r}: {r.status_code}")
+        return None, {}
+
+    try:
+        data = r.json()
+
+    except ValueError as err:
+        logger.error(f"Bad json from {url!r}: {err}")
+        return None, {}
+
+    new_validators = {}
+    if r.headers.get('ETag'):
+        new_validators['etag'] = r.headers['ETag']
+    if r.headers.get('Last-Modified'):
+        new_validators['last_modified'] = r.headers['Last-Modified']
+
+    return data, new_validators
+
+
 def fetch_text(url):
     r = fetch(url)
     if r is None:

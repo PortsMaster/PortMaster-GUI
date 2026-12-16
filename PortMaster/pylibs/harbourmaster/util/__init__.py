@@ -11,8 +11,10 @@ from .net import (
     fetch,
     fetch_data,
     fetch_json,
+    fetch_json_if_changed,
     fetch_text,
     download,
+    NOT_MODIFIED,
     )
 from .text import (
     nice_size,
@@ -69,6 +71,8 @@ __all__ = (
     'download',
     'fetch_data',
     'fetch_json',
+    'fetch_json_if_changed',
+    'NOT_MODIFIED',
     'fetch_text',
     'get_dict_list',
     'get_path_fs',

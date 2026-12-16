@@ -45,10 +45,27 @@ class PortMasterV3(BaseSource):
         if self.hm.callback is not None:
             self.hm.callback.message("  - {}".format(_("Fetching latest info")))
 
-        data = net.fetch_json(self._config['url'])
+        ## Only downloaded when it changed: the ETag / Last-Modified of the last download are sent back (when there
+        ## are cached ports in the same format to use instead), and the server answers 304 if it's the same file.
+        validators = None
+        if self._config.get('version') == self.VERSION and self._config.get('data', {}).get('ports'):
+            validators = self._config.get('validators')
+
+        data, validators = net.fetch_json_if_changed(self._config['url'], validators)
         if data is None:
             ## No network yet, or the download failed: use the cached ports until the next try.
             self.load()
+            return
+
+        if data is net.NOT_MODIFIED:
+            ## The same ports.json: the cached ports, and the images brought up to date as after a download.
+            self.load()
+            self._update_images()
+            self._load_images()
+            self._config['last_checked'] = datetime.datetime.now().isoformat()
+            self.save()
+            if self.hm.callback is not None:
+                self.hm.callback.message("  - {}".format(_("Up to date.")))
             return
 
         changed = False
@@ -160,6 +177,7 @@ class PortMasterV3(BaseSource):
         self._config['data']['info']  = self._info
 
         self._config['last_checked'] = datetime.datetime.now().isoformat()
+        self._config['validators'] = validators
 
         self.save()
         self.hm.callback.message("  - {}".format(_("Done.")))
