@@ -151,11 +151,12 @@ class PortMasterGUI(CallbackMixin, CommandsMixin, FifoControlMixin, PortInfoMixi
             if touch_file.parent.is_dir():
                 touch_file.touch()
 
-            for i in range(10):
+            ## The splash closes within about half a second; checked often so the window opens straight after.
+            for i in range(100):
                 if not is_process_running(f"love.{capabilities['primary_arch']}"):
                     break
 
-                sdl2.SDL_Delay(500)
+                sdl2.SDL_Delay(50)
 
             if is_process_running(f"love.{capabilities['primary_arch']}"):
                 subprocess.check_output(["pkill", "-f", f"love.{capabilities['primary_arch']}"])
