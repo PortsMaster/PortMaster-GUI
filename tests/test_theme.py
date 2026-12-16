@@ -100,16 +100,15 @@ def theme_release(monkeypatch, tmp_path):
     with zipfile.ZipFile(str(images_zip), "w") as zf:
         zf.writestr("images/zelda.png", b"png data")
 
-    base = "https://github.com/PortsMaster/PortMaster-Themes/releases/download/2026"
-    release = {"assets": [
-        {"name": name, "size": 10, "browser_download_url": f"{base}/{name}"}
-        for name in ("themes.json", "Zelda.theme.zip", "basic.theme.zip", "images.zip", "images.zip.md5")]}
+    ## The latest release's downloads (themes.json lists the theme zips), not the GitHub API.
+    base = "https://github.com/PortsMaster/PortMaster-Themes/releases/latest/download"
 
     fetched = []
 
     def fetch_json(url):
         fetched.append(url)
-        return json.loads(json.dumps(THEMES_JSON if url.endswith("themes.json") else release))
+        assert url == f"{base}/themes.json"
+        return json.loads(json.dumps(THEMES_JSON))
 
     def fetch_text(url):
         return "abc123  images.zip\n"
