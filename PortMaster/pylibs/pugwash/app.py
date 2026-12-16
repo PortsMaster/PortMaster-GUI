@@ -93,6 +93,10 @@ class PortMasterGUI(CallbackMixin, CommandsMixin, FifoControlMixin, PortInfoMixi
         self.hm = None
         self.timers = sdl.Timer()
 
+        ## Set while nothing else (the splash) is on the screen.
+        self.splash_closed = threading.Event()
+        self.splash_closed.set()
+
         # Get the current display mode
         display_mode = sdl2.video.SDL_DisplayMode()
         capabilities = harbourmaster.device_info()
@@ -146,24 +150,19 @@ class PortMasterGUI(CallbackMixin, CommandsMixin, FifoControlMixin, PortInfoMixi
         else:
             window_flags = sdl2.SDL_WINDOW_FULLSCREEN
 
+            ## The splash (utils/pmsplash, LÖVE) is told to close, and the window is made and PortMaster keeps
+            ## loading while it does; nothing is drawn until it has quit (see do_draw), as two programs drawing
+            ## to the screen at once looks broken.
             touch_file = harbourmaster.HM_TOOLS_DIR / "PortMaster" / "utils" / "pmsplash" / "stopsplash"
+            splash_process = f"love.{capabilities['primary_arch']}"
 
             if touch_file.parent.is_dir():
                 touch_file.touch()
 
-            ## The splash closes within about half a second; checked often so the window opens straight after.
-            for i in range(100):
-                if not is_process_running(f"love.{capabilities['primary_arch']}"):
-                    break
-
-                sdl2.SDL_Delay(50)
-
-            if is_process_running(f"love.{capabilities['primary_arch']}"):
-                subprocess.check_output(["pkill", "-f", f"love.{capabilities['primary_arch']}"])
-
-                if touch_file.is_file():
-                    touch_file.unlink()
-
+            if is_process_running(splash_process):
+                self.splash_closed.clear()
+                threading.Thread(
+                    target=self._wait_for_splash, args=(splash_process, touch_file), daemon=True).start()
 
         if self.headless:
             self.window = None
@@ -181,8 +180,9 @@ class PortMasterGUI(CallbackMixin, CommandsMixin, FifoControlMixin, PortInfoMixi
         sdl2.SDL_SetHint(sdl2.SDL_HINT_RENDER_SCALE_QUALITY, b"2")
 
         # Quickly present something, helps on ArkOS.
-        renderer.clear()
-        renderer.present()
+        if self.splash_closed.is_set():
+            renderer.clear()
+            renderer.present()
 
         self.text_data = {}
         self.changed_keys = set()
@@ -446,9 +446,29 @@ class PortMasterGUI(CallbackMixin, CommandsMixin, FifoControlMixin, PortInfoMixi
 
         self.update_counter += 1
 
+    def _wait_for_splash(self, splash_process, touch_file):
+        ## It closes about a second after being told to, once its intro is done.
+        for i in range(100):
+            if not is_process_running(splash_process):
+                break
+
+            sdl2.SDL_Delay(50)
+
+        else:
+            logger.warning("The splash didn't close, stopping it.")
+            subprocess.call(["pkill", "-f", splash_process])
+            if touch_file.is_file():
+                touch_file.unlink()
+
+        self.splash_closed.set()
+
     def do_draw(self):
         if not self.in_screenshot:
             if not self.updated:
+                return
+
+            ## Still on screen: drawn once it has gone (updated stays set).
+            if not self.splash_closed.is_set():
                 return
 
             ## While a task runs, only draw its own window (messages / message box). Redrawing the

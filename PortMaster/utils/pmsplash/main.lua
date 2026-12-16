@@ -60,14 +60,16 @@ end
 
 
 
-local closeTime = 0.35  -- the text shrinks while the black hole closes
-
 local function startBlackHoleClose()
-    Timer.tween(closeTime, text, {scale = 0}, 'in-back')
-    Timer.tween(closeTime, blackhole, {radius = 0}, 'out-cubic')
+    -- Scale down the text, then close the black hole (PortMaster keeps loading meanwhile)
+    Timer.tween(0.5, text, {scale = 0}, 'in-back')
+
+    Timer.after(0.5, function()
+        Timer.tween(0.5, blackhole, {radius = 0}, 'out-cubic')
+    end)
 
     -- After the black hole animation, delete the file and quit
-    Timer.after(closeTime, function()
+    Timer.after(1.0, function()
         -- Detect the path where main.lua is located
         local mainPath = love.filesystem.getSource()
         local filePath = mainPath .. "/stopsplash"  -- Construct full path to 'stopsplash'
