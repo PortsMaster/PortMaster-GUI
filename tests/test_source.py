@@ -401,10 +401,13 @@ class ConditionalResponse:
         self.status_code = status_code
         self._data = data
         self.headers = headers or {}
+        self.content = data if isinstance(data, bytes) else b''
 
     def json(self):
         if isinstance(self._data, Exception):
             raise self._data
+        if isinstance(self._data, bytes):
+            return json.loads(self._data.decode())
         return self._data
 
 
@@ -462,7 +465,7 @@ def conditional_source(hm, ports_json_data, monkeypatch):
     """The PortMaster source with a fake server that answers 304 to the ETag it gave."""
     calls = []
 
-    def fetch(url, validators=None):
+    def fetch(url, validators=None, gzipped=False):
         calls.append(validators)
         if validators and validators.get('etag') == '"v1"':
             return hm_net.NOT_MODIFIED, validators
@@ -478,7 +481,7 @@ def test_unchanged_ports_json_is_not_downloaded(conditional_source, ports_json_d
     source = conditional_source
     source.update()
     assert source.calls == [None]
-    assert json.loads(source._file_name.read_text())['validators'] == {"etag": '"v1"'}
+    assert json.loads(source._file_name.read_text())['validators'] == {"etag": '"v1"', "url": source._config['url']}
 
     ## Next time the ETag goes back, and a 304 keeps the cached ports.
     images_updated = []
@@ -504,3 +507,76 @@ def test_no_validators_without_a_usable_cache(conditional_source):
     source._config['data']['ports'] = []
     source.update()
     assert source.calls == [None, None, None]
+
+
+def test_fetch_json_if_changed_gzipped(monkeypatch):
+    import gzip
+    from conftest import REAL_FETCH_JSON_IF_CHANGED as fetch
+    body = gzip.compress(json.dumps({"ports": {}}).encode())
+    monkeypatch.setattr(hm_net.requests, "get", lambda url, headers=None, timeout=None: ConditionalResponse(200, body))
+    assert fetch("https://x/ports.json.gz", gzipped=True)[0] == {"ports": {}}
+
+    ## Decompressed on the way already (Content-Encoding: gzip).
+    plain = json.dumps({"ports": {}}).encode()
+    monkeypatch.setattr(hm_net.requests, "get", lambda url, headers=None, timeout=None: ConditionalResponse(200, plain))
+    assert fetch("https://x/ports.json.gz", gzipped=True)[0] == {"ports": {}}
+
+    ## Broken.
+    monkeypatch.setattr(hm_net.requests, "get", lambda url, headers=None, timeout=None: ConditionalResponse(200, body[:20]))
+    assert fetch("https://x/ports.json.gz", gzipped=True)[0] is None
+
+
+@pytest.fixture
+def gz_source(hm, ports_json_data, monkeypatch):
+    """The PortMaster source with a fake server that has ports.json and, when gz_works, ports.json.gz."""
+    calls = []
+    state = {"gz_works": True}
+    data = dict(ports_json_data, features=["ports.json.gz", 7])
+
+    def fetch(url, validators=None, gzipped=False):
+        calls.append((url.rsplit("/", 1)[1], gzipped, validators))
+        if url.endswith(".gz") and not state["gz_works"]:
+            return None, {}
+        tag = '"gz"' if url.endswith(".gz") else '"plain"'
+        if validators and validators.get('etag') == tag:
+            return hm_net.NOT_MODIFIED, validators
+        return json.loads(json.dumps(data)), {"etag": tag}
+
+    monkeypatch.setattr(hm_net, "fetch_json_if_changed", fetch)
+    source = hm.sources['pm']
+    source._config['url'] = "https://example.com/ports.json"
+    source.calls = calls
+    source.state = state
+    return source
+
+
+def test_features_gz(gz_source):
+    source = gz_source
+    ## No features known yet: the plain file, which says there's a .gz.
+    source.update()
+    assert source.calls == [("ports.json", False, None)]
+    assert source._config['features'] == ["ports.json.gz"]
+
+    ## Then the .gz, with no validators (they were the plain file's).
+    source.update()
+    assert source.calls[1] == ("ports.json.gz", True, None)
+    assert source._config['validators'] == {"etag": '"gz"', "url": "https://example.com/ports.json.gz"}
+
+    ## Unchanged: a 304 for the .gz.
+    source.update()
+    assert source.calls[2] == ("ports.json.gz", True, {"etag": '"gz"'})
+    assert len(source.calls) == 3
+
+    ## The .gz fails: the plain file.
+    source.state["gz_works"] = False
+    source.update()
+    assert source.calls[3:] == [("ports.json.gz", True, {"etag": '"gz"'}), ("ports.json", False, None)]
+    assert sorted(source.ports)
+
+
+def test_features_gz_only_for_ports_json(gz_source):
+    source = gz_source
+    source._config['url'] = "https://example.com/other.json"
+    source.update()
+    source.update()
+    assert [call[0] for call in source.calls] == ["other.json", "other.json"]

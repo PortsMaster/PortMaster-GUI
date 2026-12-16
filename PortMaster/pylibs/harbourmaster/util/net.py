@@ -2,8 +2,11 @@
 #
 # Network helpers: fetching and downloading.
 
+import gzip
 import hashlib
+import json
 import sys
+import zlib
 from harbourmaster.i18n import _
 import requests
 from loguru import logger
@@ -53,7 +56,7 @@ def fetch_json(url):
 NOT_MODIFIED = object()
 
 
-def fetch_json_if_changed(url, validators=None):
+def fetch_json_if_changed(url, validators=None, gzipped=False):
     """
     url's json, unless the server says it hasn't changed since an earlier fetch: validators are what that fetch
     returned ({"etag", "last_modified"}), sent as If-None-Match / If-Modified-Since. GitHub's release downloads
@@ -61,6 +64,9 @@ def fetch_json_if_changed(url, validators=None):
 
     Returns (data, validators): data is the json, NOT_MODIFIED, or None on failure; validators are the ones to
     keep for next time ({} when the server sent none: then every fetch is a full one, as before).
+
+    gzipped: the file is gzip compressed (ports.json.gz). A server that decompressed it already (Content-Encoding)
+    is fine too.
     """
     headers = {}
     if isinstance(validators, dict):
@@ -84,9 +90,12 @@ def fetch_json_if_changed(url, validators=None):
         return None, {}
 
     try:
-        data = r.json()
+        if gzipped and r.content[:2] == b'\x1f\x8b':
+            data = json.loads(gzip.decompress(r.content).decode('utf-8'))
+        else:
+            data = r.json()
 
-    except ValueError as err:
+    except (ValueError, OSError, EOFError, zlib.error) as err:
         logger.error(f"Bad json from {url!r}: {err}")
         return None, {}
 

@@ -438,7 +438,7 @@ def fetch_json_if_changed_uses_fetch_json(request, monkeypatch):
     (REAL_FETCH_JSON_IF_CHANGED).
     """
     from harbourmaster.util import net as util_net
-    monkeypatch.setattr(util_net, "fetch_json_if_changed", lambda url, validators=None: (util_net.fetch_json(url), {}))
+    monkeypatch.setattr(util_net, "fetch_json_if_changed", lambda url, validators=None, gzipped=False: (util_net.fetch_json(url), {}))
 
 
 @pytest.fixture(autouse=True)

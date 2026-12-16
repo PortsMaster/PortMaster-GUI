@@ -51,7 +51,25 @@ class PortMasterV3(BaseSource):
         if self._config.get('version') == self.VERSION and self._config.get('data', {}).get('ports'):
             validators = self._config.get('validators')
 
-        data, validators = net.fetch_json_if_changed(self._config['url'], validators)
+        ## A ports.json that says ("features") there's a ports.json.gz next to it: that's fetched instead (about a
+        ## sixth of the size), and the plain one if it fails.
+        url = self._config['url']
+        urls = [url]
+        features = self._config.get('features')
+        if isinstance(features, list) and 'ports.json.gz' in features and url.endswith('/ports.json'):
+            urls.insert(0, url + '.gz')
+
+        for fetch_url in urls:
+            ## Validators belong to the file they came from (older ones have no url: the plain ports.json).
+            sent = None
+            if isinstance(validators, dict) and validators.get('url', url) == fetch_url:
+                sent = {key: value for key, value in validators.items() if key != 'url'}
+
+            data, new_validators = net.fetch_json_if_changed(fetch_url, sent, gzipped=fetch_url.endswith('.gz'))
+            if data is not None:
+                break
+
+        validators = dict(new_validators, url=fetch_url) if new_validators else {}
         if data is None:
             ## No network yet, or the download failed: use the cached ports until the next try.
             self.load()
@@ -178,6 +196,8 @@ class PortMasterV3(BaseSource):
 
         self._config['last_checked'] = datetime.datetime.now().isoformat()
         self._config['validators'] = validators
+        features = data.get('features') if isinstance(data, dict) else None
+        self._config['features'] = [item for item in features if isinstance(item, str)] if isinstance(features, list) else []
 
         self.save()
         self.hm.callback.message("  - {}".format(_("Done.")))
