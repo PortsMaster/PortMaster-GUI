@@ -10,7 +10,7 @@ from .main_menu import MainMenuScene
 
 ## How well PortMaster works on each firmware, by device_info()'s name (CFW_NAME, lower case; its
 ## first word, so "arkos wummle" is ArkOS). Anything not listed is unknown.
-FULL_SUPPORT = {'rocknix', 'muos', 'knulli', 'amberelec', 'darkos'}
+FULL_SUPPORT = {'rocknix', 'muos', 'knulli', 'amberelec', 'darkos', 'archr'}
 PARTIAL_SUPPORT = {
     'arkos': "ArkOS",
     'darkosre': "dArkOSRE",
