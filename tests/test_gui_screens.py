@@ -55,6 +55,7 @@ def warnings_for(name, ram=4096, check_firmware=True):
 
 @pytest.mark.parametrize("name, level", [
     ("rocknix", 'full'), ("muos", 'full'), ("knulli", 'full'), ("amberelec", 'full'), ("darkos", 'full'),
+    ("archr", 'full'), ("ArchR", 'full'),
     ("arkos", 'partial'), ("arkos wummle", 'partial'), ("ArkOS AeUX", 'partial'), ("spruce", 'partial'),
     ("unofficialos", 'partial'), ("jelos", 'partial'), ("darkosre", 'partial'), ("retrodeck", 'partial'),
     ## Everything else: firmware PortMaster doesn't know, or one it knows doesn't work well.
