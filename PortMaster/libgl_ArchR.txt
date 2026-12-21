@@ -2,24 +2,30 @@
 #
 # SPDX-License-Identifier: MIT
 #
-# NOTE: This script uses $PWD to setup the GL4ES directory!
-# Before calling this, ensure you are on the port root directory, e.g.:
-# > gamedir="/$directory/ports/stardewvalley"
-# > cd "$gamedir/"
 
-if [[ "$(/usr/bin/gpudriver)" == "libmali" ]] || ! (/usr/bin/glxinfo | /usr/bin/grep -q "OpenGL"); then
+## gl4es settings for ArchR, sourced by ports that bundle gl4es in place of
+## PortMaster's libgl_default.txt.
+#
+# gl4es only for libmali (mali_kbase), which has OpenGL ES alone. A Mesa
+# driver has desktop OpenGL (panfrost: 3.1 with ARB_compatibility) and runs
+# the port on it, as PortMaster does on ROCKNIX: gl4es on panfrost drew
+# nothing (a7xpg) or crashed in its own eglGetDisplay (Billy Frontier). Ports
+# that pick gl4es only when LIBGL_FB is set get the system libGL. Not glxinfo:
+# it takes ~0.7 s and starts Xwayland at every launch.
+
+if [ -d /sys/module/mali_kbase ]; then
   export LIBGL_ES=2
   export LIBGL_GL=21
   export LIBGL_FB=4
-
+  if [ ! -e "/dev/dri/card0" ]; then
+    export LIBGL_FB=2
+  fi
   if [ -d "$PWD/gl4es.$DEVICE_ARCH" ]; then
     export LD_LIBRARY_PATH="$PWD/gl4es.$DEVICE_ARCH:$LD_LIBRARY_PATH"
   elif [ -d "$PWD/gl4es" ]; then
     export LD_LIBRARY_PATH="$PWD/gl4es:$LD_LIBRARY_PATH"
   fi
 fi
-
-# This sets up the standard libs directory.
 if [ -d "$PWD/libs.$DEVICE_ARCH" ]; then
   export LD_LIBRARY_PATH="$PWD/libs.$DEVICE_ARCH:$LD_LIBRARY_PATH"
 elif [ -d "$PWD/libs" ]; then
