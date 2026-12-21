@@ -155,13 +155,25 @@ get_controls() {
 
   export SDL_GAMECONTROLLERCONFIG_FILE="/tmp/gamecontrollerdb.txt"
 
-  if [[ ! -z ${DEVICE} ]]; then
+  ARCHR_MAPPER=""
+  [ "${OS_NAME}" == "ArchR" ] && [ -x "/storage/.config/PortMaster/mapper.txt" ] && ARCHR_MAPPER="/storage/.config/PortMaster/mapper.txt"
+
+  if [ -n "${ARCHR_MAPPER}" ]; then
+    # ArchR (ArcherOS): its built-in pads are not in gamecontrollerdb.txt, so
+    # the grep above leaves them out and SDL swaps A/B and X/Y. mapper.txt,
+    # shipped by the system, writes the mapping of every connected pad from
+    # the buttons set in its frontend, in the layout chosen there.
+    "${ARCHR_MAPPER}" "/tmp/gamecontrollerdb.txt" "${controlfolder}" > /dev/null 2>&1
+    [ -z "${param_device}" ] && param_device="oga"
+    [ "${DISPLAY_WIDTH:-0}" -gt 0 ] && [ "${DISPLAY_WIDTH}" -le 640 ] && LOWRES="Y"
+    [ -n "${ANALOG_STICKS}" ] && ANALOGSTICKS="${ANALOG_STICKS}"
+  elif [[ ! -z ${DEVICE} ]]; then
     grep "${SDLDBUSERFILE}" -e "${DEVICE}" > /tmp/gamecontrollerdb.txt
   else
     cp "$controlfolder/gamecontrollerdb.txt" /tmp/gamecontrollerdb.txt
   fi
 
-  if [[ -f "${HOME}/.config/emulationstation/es_input.cfg" ]]; then
+  if [ -z "${ARCHR_MAPPER}" ] && [[ -f "${HOME}/.config/emulationstation/es_input.cfg" ]]; then
     $controlfolder/mapper.py -i "${HOME}/.config/emulationstation/es_input.cfg" "/tmp/gamecontrollerdb.txt" > /dev/null 2>&1
   fi
 
