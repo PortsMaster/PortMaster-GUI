@@ -6,14 +6,25 @@
 ## gl4es settings for ArchR, sourced by ports that bundle gl4es in place of
 ## PortMaster's libgl_default.txt.
 #
-# gl4es only for libmali (mali_kbase), which has OpenGL ES alone. A Mesa
-# driver has desktop OpenGL (panfrost: 3.1 with ARB_compatibility) and runs
-# the port on it, as PortMaster does on ROCKNIX: gl4es on panfrost drew
-# nothing (a7xpg) or crashed in its own eglGetDisplay (Billy Frontier). Ports
-# that pick gl4es only when LIBGL_FB is set get the system libGL. Not glxinfo:
-# it takes ~0.7 s and starts Xwayland at every launch.
+# gl4es only when the system has no desktop OpenGL: no usable libGL.so.1.
+# That covers every non-Mesa driver (libmali, PowerVR, Vivante, old Mali),
+# which ship OpenGL ES alone; on libmali ArchR also masks libGL with an empty
+# file. A Mesa driver has desktop OpenGL (panfrost: 3.1 with
+# ARB_compatibility) and runs the port on it, as PortMaster does on ROCKNIX:
+# gl4es on panfrost drew nothing (a7xpg) or crashed in its own eglGetDisplay
+# (Billy Frontier). Ports that pick gl4es only when LIBGL_FB is set get the
+# system libGL. Not glxinfo: it takes ~0.7 s and starts Xwayland at every
+# launch; a file check is instant.
 
-if [ -d /sys/module/mali_kbase ]; then
+archr_desktop_gl() {
+  local lib
+  for lib in /usr/lib/libGL.so.1 /usr/lib/aarch64-linux-gnu/libGL.so.1; do
+    [ -f "$lib" ] && [ -s "$lib" ] && return 0
+  done
+  return 1
+}
+
+if ! archr_desktop_gl; then
   export LIBGL_ES=2
   export LIBGL_GL=21
   export LIBGL_FB=4
