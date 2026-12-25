@@ -307,5 +307,8 @@
   "Up to date already": "Już aktualne",
   "You are switching from the {old_release_channel} to the {new_release_channel} version.\n\nDo you want to downgrade?": "Przechodzisz z {old_release_channel} na wersję {new_release_channel}.\n\nCzy chcesz kontynuować?",
   "There is a new version of PortMaster ({portmaster_version})\n\nDo you want to upgrade?": "Dostępna jest nowa wersja PortMaster ({portmaster_version})\n\nCzy chcesz zaktualizować?",
-  "Do you want to reinstall PortMaster?\n\nThis will reinstall from the {release_channel} channel to {portmaster_version}.": "Czy chcesz ponownie zainstalować PortMaster?\n\nZostanie to ponownie zainstalowane z kanału {release_channel} do {portmaster_version}."
+  "Do you want to reinstall PortMaster?\n\nThis will reinstall from the {release_channel} channel to {portmaster_version}.": "Czy chcesz ponownie zainstalować PortMaster?\n\nZostanie to ponownie zainstalowane z kanału {release_channel} do {portmaster_version}.",
+  "Screen reader: {state}": "Czytnik ekranu: {state}",
+  "Speak menu choices and messages.": "Czytaj pozycje menu i komunikaty.",
+  "{position} of {total}": "{position} z {total}"
 }

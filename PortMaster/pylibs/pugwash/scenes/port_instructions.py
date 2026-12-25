@@ -30,6 +30,9 @@ class PortInstructionsScene(BaseScene):
         self.load_regions("port_instructions", ['port_instructions'])
         self.set_buttons({'B': _('Back')})
 
+    def speech_details(self):
+        return (self.gui.get_data("port_instructions.text"),)
+
     def do_update(self, events):
         super().do_update(events)
 
