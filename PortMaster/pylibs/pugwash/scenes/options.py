@@ -14,6 +14,7 @@ from .language import LanguageScene
 from .runtimes import RuntimesScene
 from .theme_server import ThemeServerScene
 from .themes import ThemeLayoutScene, ThemeSchemeScene, ThemesScene
+from pugwash import lang
 
 
 class OptionScene(BaseScene):
@@ -55,6 +56,11 @@ class OptionScene(BaseScene):
             description=_("Preview themes and edit PortMaster's translations from a computer or phone on the same network."))
 
         self.tags['option_list'].add_option(None, _("Audio"))
+
+        if self.gui.menu_speech.command is not None:
+            self.tags['option_list'].add_option(
+                'toggle-screen-reader', self.screen_reader_label(),
+                description=_("Speak menu choices and messages."))
 
         self.tags['option_list'].add_option(
             'toggle-music',
@@ -170,6 +176,10 @@ class OptionScene(BaseScene):
         self.set_buttons({'A': _('Enter'), 'B': _('Back')})
         self.last_selected = None
 
+    def screen_reader_label(self):
+        enabled = self.gui.menu_speech.enabled(self.gui.get_config())
+        return _("Screen reader: {state}").format(state=_("Enabled") if enabled else _("Disabled"))
+
     def do_update(self, events):
         super().do_update(events)
 
@@ -182,6 +192,18 @@ class OptionScene(BaseScene):
             selected_option = self.tags['option_list'].selected_option()
 
             self.button_activate()
+
+            if selected_option == 'toggle-screen-reader':
+                config = self.gui.get_config()
+                config['screen-reader'] = not self.gui.menu_speech.enabled(config)
+                self.gui.save_config(config)
+                label = self.screen_reader_label()
+                options = self.tags['option_list']
+                options.list[options.list_selected()] = label
+                self.gui.updated = True
+                if not config['screen-reader']:
+                    self.gui.menu_speech.say(label, lang.CURRENT_LANG)
+                return True
 
             # print(f"Selected {selected_option}")
 
