@@ -93,7 +93,7 @@ class MenuSpeech:
         else:
             focus = None
             for name, region in scene.tags.items():
-                if not region.visible or not region.list:
+                if region in getattr(scene, "preview_lists", ()) or not region.visible or not region.list:
                     continue
                 index = region.list_selected()
                 if not 0 <= index < len(region.list) or not region.list_selectable(index):

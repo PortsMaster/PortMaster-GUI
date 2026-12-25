@@ -16,7 +16,11 @@ def test_speech_follows_selection_without_counting_headers(monkeypatch):
     region.selected = 1
     region.list_selected = lambda: region.selected
     region.list_selectable = lambda index: index > 0
-    scene = SimpleNamespace(scene_title="Main Menu", tags={"option_list": region})
+    preview = SimpleNamespace(visible=True, list=["Preview"])
+    preview.list_selected = lambda: 0
+    preview.list_selectable = lambda index: True
+    scene = SimpleNamespace(scene_title="Main Menu", preview_lists=[preview],
+                            tags={"preview": preview, "option_list": region})
     config = {"screen-reader": True, "screen-reader-position": True}
 
     reader.update(scene, config, "pl_PL", str)
