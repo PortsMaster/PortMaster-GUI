@@ -14,6 +14,8 @@ from .language import LanguageScene
 from .runtimes import RuntimesScene
 from .theme_server import ThemeServerScene
 from .themes import ThemeLayoutScene, ThemeSchemeScene, ThemesScene
+from pugwash import lang
+from pugwash.speech import add_reader_options, change_reader_option
 
 
 class OptionScene(BaseScene):
@@ -55,6 +57,8 @@ class OptionScene(BaseScene):
             description=_("Preview themes and edit PortMaster's translations from a computer or phone on the same network."))
 
         self.tags['option_list'].add_option(None, _("Audio"))
+
+        add_reader_options(self, _)
 
         self.tags['option_list'].add_option(
             'toggle-music',
@@ -177,6 +181,9 @@ class OptionScene(BaseScene):
             self.set_tooltip(self.tags['option_list'].selected_description())
             self.last_selected = self.tags['option_list'].selected_option()
             self.gui.set_data('menu.selected', self.last_selected)
+
+        if change_reader_option(self, events, lang.CURRENT_LANG, _):
+            return True
 
         if events.was_pressed('A'):
             selected_option = self.tags['option_list'].selected_option()

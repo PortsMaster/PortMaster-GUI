@@ -80,6 +80,9 @@ class PortInfoScene(BaseScene):
         self.ready = False
         self.update_port()
 
+    def speech_details(self):
+        return (self.gui.get_data("port_info.title"), self.gui.get_data("port_info.description"))
+
     def update_port(self):
         if self.gui.hm is None:
             return

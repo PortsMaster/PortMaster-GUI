@@ -28,6 +28,7 @@ from pugwash.app_commands import CommandsMixin
 from pugwash.app_fifo import FifoControlMixin
 from pugwash.app_ports import PortInfoMixin
 from pugwash import lang
+from pugwash.speech import MenuSpeech
 
 
 def parse_resolution(text):
@@ -203,6 +204,8 @@ class PortMasterGUI(CallbackMixin, CommandsMixin, FifoControlMixin, PortInfoMixi
         self.pending_progress_lock = threading.Lock()
 
         cfg_data = self.get_config()
+        self.startup_config = cfg_data
+        self.menu_speech = MenuSpeech()
         default_sound = False
 
         if cfg_data.get('analog-min', 0) > 0:
@@ -338,6 +341,8 @@ class PortMasterGUI(CallbackMixin, CommandsMixin, FifoControlMixin, PortInfoMixi
 
         except harbourmaster.CancelEvent:
             pass
+        finally:
+            self.menu_speech.stop()
 
     def do_loop(self, *, no_delay=False):
         frame_start = sdl2.SDL_GetTicks()
@@ -442,6 +447,10 @@ class PortMasterGUI(CallbackMixin, CommandsMixin, FifoControlMixin, PortInfoMixi
                         scene.update_data(self.changed_keys)
 
                 self.changed_keys.clear()
+
+        if not self.headless:
+            config = self.hm.cfg_data if self.hm is not None else self.startup_config
+            self.menu_speech.update(self.scenes[-1][1][-1], config, lang.CURRENT_LANG, _)
 
         self.update_counter += 1
 
