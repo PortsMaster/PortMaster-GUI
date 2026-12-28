@@ -5,6 +5,74 @@ from types import SimpleNamespace
 import pytest
 
 from pugwash.speech import MenuSpeech
+from pugwash.speech import add_reader_options, change_reader_option
+
+
+def test_speech_parameters_follow_inherited_and_local_values(monkeypatch):
+    reader = MenuSpeech(enabled=True, rate=400, pitch=73, volume=62, punctuation=1)
+    reader.command = "/usr/bin/espeak"
+    requests = []
+
+    def play(arguments, stdin, **kwargs):
+        requests.append((arguments, stdin.read()))
+        return SimpleNamespace(poll=lambda: 0)
+
+    monkeypatch.setattr("pugwash.speech.subprocess.Popen", play)
+    reader.say("Zażółć @", "pl_PL")
+    args, text = requests[-1]
+    assert args[1:] == ["-b", "1", "-v", "pl", "-s", "400", "-p", "73", "-a", "62", "--stdin", r"--punct=@#%&*/\_+=<>"]
+    assert text.decode() == "Zażółć @"
+
+    reader.config = {"screen-reader-volume": 90, "screen-reader-punctuation": 0}
+    reader.say("!", "pl_PL", punctuation=True)
+    assert requests[-1][0][-4:] == ["-a", "90", "--stdin", "--punct"]
+    reader.say("Regular sentence?", "pl_PL", extra_pitch=20)
+    assert requests[-1][0][-5:] == ["-p", "93", "-a", "90", "--stdin"]
+
+
+def test_reader_controls_restore_system_value():
+    reader = MenuSpeech(enabled=True, volume=65)
+    reader.command = "/usr/bin/espeak"
+    config = {"screen-reader-volume": 90, "port-sort": "name"}
+    saved = []
+    keys, labels = [], []
+
+    def add(key, label, description):
+        keys.append(key)
+        labels.append(label)
+
+    region = SimpleNamespace(list=labels, add_option=add, selected_option=lambda: "screen-reader-volume",
+                             list_selected=lambda: keys.index("screen-reader-volume"))
+    gui = SimpleNamespace(menu_speech=reader, get_config=lambda: config,
+                          save_config=lambda values: saved.append(dict(values)))
+    scene = SimpleNamespace(gui=gui, tags={"option_list": region})
+    add_reader_options(scene, str)
+    assert labels[region.list_selected()] == "Speech volume. 90%"
+    assert change_reader_option(scene, SimpleNamespace(was_pressed=lambda key: key == "RIGHT"), "en", str)
+    assert saved[-1] == {"screen-reader-volume": 100, "port-sort": "name"}
+    config["screen-reader-volume"] = 10
+    assert change_reader_option(scene, SimpleNamespace(was_pressed=lambda key: key == "LEFT"), "en", str)
+    assert saved[-1] == {"port-sort": "name"}
+    assert labels[region.list_selected()] == "Speech volume. System setting (65%)"
+
+
+def test_capital_and_delayed_usage_hint(monkeypatch):
+    reader = MenuSpeech(enabled=True, capitals=1, hints=True)
+    reader.command = "/usr/bin/espeak"
+    now = [0.0]
+    heard = []
+    monkeypatch.setattr("pugwash.speech.monotonic", lambda: now[0])
+    monkeypatch.setattr(reader, "say", lambda text, lang, **kw: heard.append(text) if text else None)
+    region = SimpleNamespace(visible=True, list=[[" A "]], list_selected=lambda: 0,
+                             list_selectable=lambda _: True, bar_selected=lambda: 0)
+    scene = SimpleNamespace(scene_title="Keyboard", tags={"keyboard": region,
+                            "button_bar": SimpleNamespace(bar=["_A", "Select"])})
+    reader.update(scene, {}, "en", str)
+    assert heard == ["Keyboard. Capital a"]
+    now[0] = 0.7
+    reader.update(scene, {}, "en", str)
+    reader.update(scene, {}, "en", str)
+    assert heard == ["Keyboard. Capital a", "Button A, Select"]
 
 
 def test_speech_follows_selection_without_counting_headers(monkeypatch):

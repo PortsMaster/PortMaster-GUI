@@ -15,6 +15,7 @@ from .runtimes import RuntimesScene
 from .theme_server import ThemeServerScene
 from .themes import ThemeLayoutScene, ThemeSchemeScene, ThemesScene
 from pugwash import lang
+from pugwash.speech import add_reader_options, change_reader_option
 
 
 class OptionScene(BaseScene):
@@ -57,10 +58,7 @@ class OptionScene(BaseScene):
 
         self.tags['option_list'].add_option(None, _("Audio"))
 
-        if self.gui.menu_speech.command is not None:
-            self.tags['option_list'].add_option(
-                'toggle-screen-reader', self.screen_reader_label(),
-                description=_("Speak menu choices and messages."))
+        add_reader_options(self, _)
 
         self.tags['option_list'].add_option(
             'toggle-music',
@@ -176,10 +174,6 @@ class OptionScene(BaseScene):
         self.set_buttons({'A': _('Enter'), 'B': _('Back')})
         self.last_selected = None
 
-    def screen_reader_label(self):
-        enabled = self.gui.menu_speech.enabled(self.gui.get_config())
-        return _("Screen reader: {state}").format(state=_("Enabled") if enabled else _("Disabled"))
-
     def do_update(self, events):
         super().do_update(events)
 
@@ -188,22 +182,13 @@ class OptionScene(BaseScene):
             self.last_selected = self.tags['option_list'].selected_option()
             self.gui.set_data('menu.selected', self.last_selected)
 
+        if change_reader_option(self, events, lang.CURRENT_LANG, _):
+            return True
+
         if events.was_pressed('A'):
             selected_option = self.tags['option_list'].selected_option()
 
             self.button_activate()
-
-            if selected_option == 'toggle-screen-reader':
-                config = self.gui.get_config()
-                config['screen-reader'] = not self.gui.menu_speech.enabled(config)
-                self.gui.save_config(config)
-                label = self.screen_reader_label()
-                options = self.tags['option_list']
-                options.list[options.list_selected()] = label
-                self.gui.updated = True
-                if not config['screen-reader']:
-                    self.gui.menu_speech.say(label, lang.CURRENT_LANG)
-                return True
 
             # print(f"Selected {selected_option}")
 

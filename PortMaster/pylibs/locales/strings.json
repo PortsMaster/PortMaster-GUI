@@ -603,7 +603,7 @@
     "pylibs/pugwash/scenes/featured.py:30",
     "pylibs/pugwash/scenes/language.py:29",
     "pylibs/pugwash/scenes/language.py:30",
-    "pylibs/pugwash/scenes/options.py:176",
+    "pylibs/pugwash/scenes/options.py:174",
     "pylibs/pugwash/scenes/port_info.py:36",
     "pylibs/pugwash/scenes/port_info.py:39",
     "pylibs/pugwash/scenes/port_info.py:141",
@@ -750,26 +750,26 @@
   "Delete": [
     "pylibs/pugwash/scenes/keyboard.py:33",
     "pylibs/pugwash/scenes/keyboard.py:41",
-    "pylibs/pugwash/speech.py:98"
+    "pylibs/pugwash/speech.py:143"
   ],
   "Upper Case": [
     "pylibs/pugwash/scenes/keyboard.py:33",
-    "pylibs/pugwash/speech.py:99"
+    "pylibs/pugwash/speech.py:144"
   ],
   "Space": [
     "pylibs/pugwash/scenes/keyboard.py:33",
     "pylibs/pugwash/scenes/keyboard.py:41",
-    "pylibs/pugwash/speech.py:97"
+    "pylibs/pugwash/speech.py:142"
   ],
   "Enter": [
     "pylibs/pugwash/scenes/keyboard.py:33",
     "pylibs/pugwash/scenes/keyboard.py:41",
     "pylibs/pugwash/scenes/main_menu.py:64",
-    "pylibs/pugwash/scenes/options.py:176"
+    "pylibs/pugwash/scenes/options.py:174"
   ],
   "Lower Case": [
     "pylibs/pugwash/scenes/keyboard.py:41",
-    "pylibs/pugwash/speech.py:100"
+    "pylibs/pugwash/speech.py:145"
   ],
   "Language Select": [
     "pylibs/pugwash/scenes/language.py:13"
@@ -816,42 +816,43 @@
   "Quit": [
     "pylibs/pugwash/scenes/main_menu.py:64",
     "pylibs/pugwash/scenes/startup.py:183",
-    "pylibs/pugwash/scenes/startup.py:271"
+    "pylibs/pugwash/scenes/startup.py:271",
+    "pylibs/pugwash/speech.py:117"
   ],
   "Secret Mode {secret_mode}": [
     "pylibs/pugwash/scenes/main_menu.py:84"
   ],
   "Enabled": [
     "pylibs/pugwash/scenes/main_menu.py:85",
-    "pylibs/pugwash/scenes/options.py:67",
-    "pylibs/pugwash/scenes/options.py:71",
-    "pylibs/pugwash/scenes/options.py:111",
-    "pylibs/pugwash/scenes/options.py:154",
-    "pylibs/pugwash/scenes/options.py:158",
-    "pylibs/pugwash/scenes/options.py:162",
-    "pylibs/pugwash/scenes/options.py:181",
-    "pylibs/pugwash/scenes/options.py:234",
-    "pylibs/pugwash/scenes/options.py:246",
-    "pylibs/pugwash/scenes/options.py:260",
-    "pylibs/pugwash/scenes/options.py:272",
-    "pylibs/pugwash/scenes/options.py:348",
-    "pylibs/pugwash/scenes/options.py:357"
+    "pylibs/pugwash/scenes/options.py:65",
+    "pylibs/pugwash/scenes/options.py:69",
+    "pylibs/pugwash/scenes/options.py:109",
+    "pylibs/pugwash/scenes/options.py:152",
+    "pylibs/pugwash/scenes/options.py:156",
+    "pylibs/pugwash/scenes/options.py:160",
+    "pylibs/pugwash/scenes/options.py:219",
+    "pylibs/pugwash/scenes/options.py:231",
+    "pylibs/pugwash/scenes/options.py:245",
+    "pylibs/pugwash/scenes/options.py:257",
+    "pylibs/pugwash/scenes/options.py:333",
+    "pylibs/pugwash/scenes/options.py:342",
+    "pylibs/pugwash/speech.py:201"
   ],
   "Disabled": [
     "pylibs/pugwash/scenes/main_menu.py:85",
-    "pylibs/pugwash/scenes/options.py:67",
-    "pylibs/pugwash/scenes/options.py:71",
-    "pylibs/pugwash/scenes/options.py:111",
-    "pylibs/pugwash/scenes/options.py:154",
-    "pylibs/pugwash/scenes/options.py:158",
-    "pylibs/pugwash/scenes/options.py:162",
-    "pylibs/pugwash/scenes/options.py:181",
-    "pylibs/pugwash/scenes/options.py:234",
-    "pylibs/pugwash/scenes/options.py:246",
-    "pylibs/pugwash/scenes/options.py:260",
-    "pylibs/pugwash/scenes/options.py:272",
-    "pylibs/pugwash/scenes/options.py:348",
-    "pylibs/pugwash/scenes/options.py:357"
+    "pylibs/pugwash/scenes/options.py:65",
+    "pylibs/pugwash/scenes/options.py:69",
+    "pylibs/pugwash/scenes/options.py:109",
+    "pylibs/pugwash/scenes/options.py:152",
+    "pylibs/pugwash/scenes/options.py:156",
+    "pylibs/pugwash/scenes/options.py:160",
+    "pylibs/pugwash/scenes/options.py:219",
+    "pylibs/pugwash/scenes/options.py:231",
+    "pylibs/pugwash/scenes/options.py:245",
+    "pylibs/pugwash/scenes/options.py:257",
+    "pylibs/pugwash/scenes/options.py:333",
+    "pylibs/pugwash/scenes/options.py:342",
+    "pylibs/pugwash/speech.py:201"
   ],
   "Are you sure you want to exit PortMaster?": [
     "pylibs/pugwash/scenes/main_menu.py:137",
@@ -859,238 +860,232 @@
     "pylibs/pugwash/scenes/startup.py:301"
   ],
   "Options Menu": [
-    "pylibs/pugwash/scenes/options.py:23"
+    "pylibs/pugwash/scenes/options.py:24"
   ],
   "Interface": [
-    "pylibs/pugwash/scenes/options.py:29"
+    "pylibs/pugwash/scenes/options.py:30"
   ],
   "Choose Language": [
-    "pylibs/pugwash/scenes/options.py:33"
-  ],
-  "Select the language PortMaster uses.": [
     "pylibs/pugwash/scenes/options.py:34"
   ],
+  "Select the language PortMaster uses.": [
+    "pylibs/pugwash/scenes/options.py:35"
+  ],
   "Select Theme": [
-    "pylibs/pugwash/scenes/options.py:37",
+    "pylibs/pugwash/scenes/options.py:38",
     "pylibs/pugwash/scenes/themes.py:13"
   ],
   "Select a theme for PortMaster.": [
-    "pylibs/pugwash/scenes/options.py:38"
+    "pylibs/pugwash/scenes/options.py:39"
   ],
   "Select Color Scheme": [
-    "pylibs/pugwash/scenes/options.py:44",
+    "pylibs/pugwash/scenes/options.py:45",
     "pylibs/pugwash/scenes/themes.py:198"
   ],
   "Select a color scheme for PortMaster.": [
-    "pylibs/pugwash/scenes/options.py:45"
+    "pylibs/pugwash/scenes/options.py:46"
   ],
   "Select Layout": [
-    "pylibs/pugwash/scenes/options.py:50",
+    "pylibs/pugwash/scenes/options.py:51",
     "pylibs/pugwash/scenes/themes.py:211"
   ],
   "Choose how this theme shows PortMaster's lists: as a list, or as a grid of images, say.": [
-    "pylibs/pugwash/scenes/options.py:51"
+    "pylibs/pugwash/scenes/options.py:52"
   ],
   "Theme Editor": [
-    "pylibs/pugwash/scenes/options.py:55",
+    "pylibs/pugwash/scenes/options.py:56",
     "pylibs/pugwash/scenes/theme_server.py:70"
   ],
   "Preview themes and edit PortMaster's translations from a computer or phone on the same network.": [
-    "pylibs/pugwash/scenes/options.py:56"
+    "pylibs/pugwash/scenes/options.py:57"
   ],
   "Audio": [
-    "pylibs/pugwash/scenes/options.py:58"
-  ],
-  "Speak menu choices and messages.": [
-    "pylibs/pugwash/scenes/options.py:63"
+    "pylibs/pugwash/scenes/options.py:59"
   ],
   "Music: ": [
-    "pylibs/pugwash/scenes/options.py:67",
-    "pylibs/pugwash/scenes/options.py:348"
+    "pylibs/pugwash/scenes/options.py:65",
+    "pylibs/pugwash/scenes/options.py:333"
   ],
   "Enable or Disable background music in PortMaster.": [
-    "pylibs/pugwash/scenes/options.py:68"
+    "pylibs/pugwash/scenes/options.py:66"
   ],
   "Sound FX: ": [
-    "pylibs/pugwash/scenes/options.py:71",
-    "pylibs/pugwash/scenes/options.py:357"
+    "pylibs/pugwash/scenes/options.py:69",
+    "pylibs/pugwash/scenes/options.py:342"
   ],
   "Enable or Disable sound effects in PortMaster.": [
-    "pylibs/pugwash/scenes/options.py:72"
+    "pylibs/pugwash/scenes/options.py:70"
   ],
   "Port Metadata": [
-    "pylibs/pugwash/scenes/options.py:75"
+    "pylibs/pugwash/scenes/options.py:73"
   ],
   "Metadata Update: ": [
-    "pylibs/pugwash/scenes/options.py:79",
-    "pylibs/pugwash/scenes/options.py:385"
+    "pylibs/pugwash/scenes/options.py:77",
+    "pylibs/pugwash/scenes/options.py:370"
   ],
   "Auto": [
-    "pylibs/pugwash/scenes/options.py:79",
-    "pylibs/pugwash/scenes/options.py:385"
+    "pylibs/pugwash/scenes/options.py:77",
+    "pylibs/pugwash/scenes/options.py:370"
   ],
   "Manual": [
-    "pylibs/pugwash/scenes/options.py:79",
-    "pylibs/pugwash/scenes/options.py:385"
+    "pylibs/pugwash/scenes/options.py:77",
+    "pylibs/pugwash/scenes/options.py:370"
   ],
   "PortMaster updates metadata when ports are installed so that it shows port images and descriptions when browsing ports on your device.": [
-    "pylibs/pugwash/scenes/options.py:80"
+    "pylibs/pugwash/scenes/options.py:78"
   ],
   "Metadata Refresh": [
-    "pylibs/pugwash/scenes/options.py:84"
+    "pylibs/pugwash/scenes/options.py:82"
   ],
   "Manually update port metadata with missing/updated information and artwork.": [
-    "pylibs/pugwash/scenes/options.py:85"
+    "pylibs/pugwash/scenes/options.py:83"
   ],
   "Ports Location: ": [
-    "pylibs/pugwash/scenes/options.py:90",
-    "pylibs/pugwash/scenes/options.py:99",
-    "pylibs/pugwash/scenes/options.py:422"
+    "pylibs/pugwash/scenes/options.py:88",
+    "pylibs/pugwash/scenes/options.py:97",
+    "pylibs/pugwash/scenes/options.py:407"
   ],
   "Roms section": [
-    "pylibs/pugwash/scenes/options.py:90",
-    "pylibs/pugwash/scenes/options.py:400"
+    "pylibs/pugwash/scenes/options.py:88",
+    "pylibs/pugwash/scenes/options.py:385"
   ],
   "Ports tab": [
-    "pylibs/pugwash/scenes/options.py:90",
-    "pylibs/pugwash/scenes/options.py:401"
+    "pylibs/pugwash/scenes/options.py:88",
+    "pylibs/pugwash/scenes/options.py:386"
   ],
   "Location where ports should be installed to.": [
-    "pylibs/pugwash/scenes/options.py:91",
-    "pylibs/pugwash/scenes/options.py:100"
+    "pylibs/pugwash/scenes/options.py:89",
+    "pylibs/pugwash/scenes/options.py:98"
   ],
   "SD 1": [
-    "pylibs/pugwash/scenes/options.py:99"
+    "pylibs/pugwash/scenes/options.py:97"
   ],
   "SD 2": [
-    "pylibs/pugwash/scenes/options.py:99"
+    "pylibs/pugwash/scenes/options.py:97"
   ],
   "System": [
-    "pylibs/pugwash/scenes/options.py:102"
+    "pylibs/pugwash/scenes/options.py:100"
   ],
   "Runtime Manager": [
-    "pylibs/pugwash/scenes/options.py:106",
+    "pylibs/pugwash/scenes/options.py:104",
     "pylibs/pugwash/scenes/runtimes.py:13"
   ],
   "Manage port runtimes.": [
-    "pylibs/pugwash/scenes/options.py:107"
+    "pylibs/pugwash/scenes/options.py:105"
   ],
   "Experimental Ports: ": [
-    "pylibs/pugwash/scenes/options.py:111",
-    "pylibs/pugwash/scenes/options.py:246"
+    "pylibs/pugwash/scenes/options.py:109",
+    "pylibs/pugwash/scenes/options.py:231"
   ],
   "Show or hide experimental ports.": [
-    "pylibs/pugwash/scenes/options.py:112"
+    "pylibs/pugwash/scenes/options.py:110"
   ],
   "Update Ports": [
-    "pylibs/pugwash/scenes/options.py:116"
+    "pylibs/pugwash/scenes/options.py:114"
   ],
   "Fetch latest ports information.": [
-    "pylibs/pugwash/scenes/options.py:117"
+    "pylibs/pugwash/scenes/options.py:115"
   ],
   "Update PortMaster": [
-    "pylibs/pugwash/scenes/options.py:121"
+    "pylibs/pugwash/scenes/options.py:119"
   ],
   "Force check for a new PortMaster version.": [
-    "pylibs/pugwash/scenes/options.py:122"
+    "pylibs/pugwash/scenes/options.py:120"
   ],
   "Restore PortMaster": [
-    "pylibs/pugwash/scenes/options.py:127"
+    "pylibs/pugwash/scenes/options.py:125"
   ],
   "This will restore PortMaster to the latest stable version of PortMaster.": [
-    "pylibs/pugwash/scenes/options.py:128"
+    "pylibs/pugwash/scenes/options.py:126"
   ],
   "Release Channel: {channel}": [
-    "pylibs/pugwash/scenes/options.py:132"
+    "pylibs/pugwash/scenes/options.py:130"
   ],
   "Change release channel of PortMaster, either beta or stable.": [
-    "pylibs/pugwash/scenes/options.py:134"
+    "pylibs/pugwash/scenes/options.py:132"
   ],
   "Enable Alpha Releases": [
-    "pylibs/pugwash/scenes/options.py:140"
+    "pylibs/pugwash/scenes/options.py:138"
   ],
   "Change release channel of PortMaster to alpha.": [
-    "pylibs/pugwash/scenes/options.py:141"
+    "pylibs/pugwash/scenes/options.py:139"
   ],
   "Controller Mode: {controller_mode}": [
-    "pylibs/pugwash/scenes/options.py:147",
-    "pylibs/pugwash/scenes/options.py:375"
+    "pylibs/pugwash/scenes/options.py:145",
+    "pylibs/pugwash/scenes/options.py:360"
   ],
   "Toggle between various controller layouts.": [
-    "pylibs/pugwash/scenes/options.py:148"
+    "pylibs/pugwash/scenes/options.py:146"
   ],
   "Secret Options": [
-    "pylibs/pugwash/scenes/options.py:151"
+    "pylibs/pugwash/scenes/options.py:149"
   ],
   "All Ports: ": [
-    "pylibs/pugwash/scenes/options.py:154",
-    "pylibs/pugwash/scenes/options.py:234"
+    "pylibs/pugwash/scenes/options.py:152",
+    "pylibs/pugwash/scenes/options.py:219"
   ],
   "Show all ports, ignoring requirements.": [
-    "pylibs/pugwash/scenes/options.py:155"
+    "pylibs/pugwash/scenes/options.py:153"
   ],
   "CWTBE Mode: ": [
-    "pylibs/pugwash/scenes/options.py:158",
-    "pylibs/pugwash/scenes/options.py:260"
+    "pylibs/pugwash/scenes/options.py:156",
+    "pylibs/pugwash/scenes/options.py:245"
   ],
   "Enable gptokeyb2 by default.": [
-    "pylibs/pugwash/scenes/options.py:159"
+    "pylibs/pugwash/scenes/options.py:157"
   ],
   "Debug Mode: ": [
-    "pylibs/pugwash/scenes/options.py:162",
-    "pylibs/pugwash/scenes/options.py:272"
+    "pylibs/pugwash/scenes/options.py:160",
+    "pylibs/pugwash/scenes/options.py:257"
   ],
   "Enable debug logging all the time.": [
-    "pylibs/pugwash/scenes/options.py:163"
+    "pylibs/pugwash/scenes/options.py:161"
   ],
   "Delete PortMaster Config": [
-    "pylibs/pugwash/scenes/options.py:166"
+    "pylibs/pugwash/scenes/options.py:164"
   ],
   "This can break stuff, don't touch unless you know what you are doing.": [
-    "pylibs/pugwash/scenes/options.py:167",
-    "pylibs/pugwash/scenes/options.py:171"
+    "pylibs/pugwash/scenes/options.py:165",
+    "pylibs/pugwash/scenes/options.py:169"
   ],
   "Delete PortMaster Runtimes": [
-    "pylibs/pugwash/scenes/options.py:170"
-  ],
-  "Screen reader: {state}": [
-    "pylibs/pugwash/scenes/options.py:181"
+    "pylibs/pugwash/scenes/options.py:168"
   ],
   "Are you sure you want to restore PortMaster?\n\nThis will require you to run a specially crafted port that will be installed.": [
-    "pylibs/pugwash/scenes/options.py:276"
+    "pylibs/pugwash/scenes/options.py:261"
   ],
   "A special port has been installed called \"Restore PortMaster.sh\"\n\nRun this port to restore your PortMaster installation.": [
-    "pylibs/pugwash/scenes/options.py:286"
+    "pylibs/pugwash/scenes/options.py:271"
   ],
   "PortMaster will now quit so you can run the restoration port.": [
-    "pylibs/pugwash/scenes/options.py:289"
+    "pylibs/pugwash/scenes/options.py:274"
   ],
   "Are you sure you want to change to the alpha release channel?\n\nPortMaster will upgrade or downgrade accordingly.\n\nTHIS CAN AND WILL BREAK STUFF, YOU HAVE BEEN WARNED": [
-    "pylibs/pugwash/scenes/options.py:296"
+    "pylibs/pugwash/scenes/options.py:281"
   ],
   "Are you sure you want to change the release channel from {current_channel} to {new_channel}?\n\nPortMaster will upgrade or downgrade accordingly.": [
-    "pylibs/pugwash/scenes/options.py:323"
+    "pylibs/pugwash/scenes/options.py:308"
   ],
   "Are you sure you want to update your gamelist.xml?\n\nThis will override any scraped artwork or port information and will require a 50+ MB download.": [
-    "pylibs/pugwash/scenes/options.py:391"
+    "pylibs/pugwash/scenes/options.py:376"
   ],
   "Are you sure you want to move ports from the {from_mode} to the {to_mode}?": [
-    "pylibs/pugwash/scenes/options.py:412"
+    "pylibs/pugwash/scenes/options.py:397"
   ],
   "SDCARD 1": [
-    "pylibs/pugwash/scenes/options.py:431"
+    "pylibs/pugwash/scenes/options.py:416"
   ],
   "SDCARD 2": [
-    "pylibs/pugwash/scenes/options.py:432"
+    "pylibs/pugwash/scenes/options.py:417"
   ],
   "Are you sure you want to manage and install ports on {to_loc}?\n\nAlready installed ports will not be moved.\nPortMaster will restart for this to take effect.": [
-    "pylibs/pugwash/scenes/options.py:436"
+    "pylibs/pugwash/scenes/options.py:421"
   ],
   "Deleting Runtimes:": [
-    "pylibs/pugwash/scenes/options.py:509"
+    "pylibs/pugwash/scenes/options.py:494"
   ],
   "Source Manager": [
-    "pylibs/pugwash/scenes/options.py:534"
+    "pylibs/pugwash/scenes/options.py:519"
   ],
   "Port Info Popup": [
     "pylibs/pugwash/scenes/port_info.py:13"
@@ -1193,7 +1188,8 @@
     "pylibs/pugwash/scenes/startup.py:269"
   ],
   "Accept": [
-    "pylibs/pugwash/scenes/startup.py:183"
+    "pylibs/pugwash/scenes/startup.py:183",
+    "pylibs/pugwash/speech.py:117"
   ],
   "Warning": [
     "pylibs/pugwash/scenes/startup.py:231"
@@ -1240,8 +1236,67 @@
   "{item_name} (Selected)": [
     "pylibs/pugwash/scenes/themes.py:152"
   ],
+  "Capital {letter}": [
+    "pylibs/pugwash/speech.py:157"
+  ],
   "{position} of {total}": [
-    "pylibs/pugwash/speech.py:113"
+    "pylibs/pugwash/speech.py:164"
+  ],
+  "Button {button}, {action}": [
+    "pylibs/pugwash/speech.py:188"
+  ],
+  "Screen reader": [
+    "pylibs/pugwash/speech.py:203"
+  ],
+  "Speech rate": [
+    "pylibs/pugwash/speech.py:204"
+  ],
+  "{rate} words per minute": [
+    "pylibs/pugwash/speech.py:204",
+    "pylibs/pugwash/speech.py:218"
+  ],
+  "Speech pitch": [
+    "pylibs/pugwash/speech.py:206"
+  ],
+  "Speech volume": [
+    "pylibs/pugwash/speech.py:207"
+  ],
+  "Punctuation": [
+    "pylibs/pugwash/speech.py:208"
+  ],
+  "None": [
+    "pylibs/pugwash/speech.py:208",
+    "pylibs/pugwash/speech.py:209"
+  ],
+  "Some": [
+    "pylibs/pugwash/speech.py:208"
+  ],
+  "Most": [
+    "pylibs/pugwash/speech.py:208"
+  ],
+  "All": [
+    "pylibs/pugwash/speech.py:208"
+  ],
+  "Capital letters": [
+    "pylibs/pugwash/speech.py:209"
+  ],
+  "Say capital": [
+    "pylibs/pugwash/speech.py:209"
+  ],
+  "Raise pitch": [
+    "pylibs/pugwash/speech.py:209"
+  ],
+  "List position": [
+    "pylibs/pugwash/speech.py:210"
+  ],
+  "Usage hints": [
+    "pylibs/pugwash/speech.py:211"
+  ],
+  "System setting ({value})": [
+    "pylibs/pugwash/speech.py:220"
+  ],
+  "Change the value or choose the system setting.": [
+    "pylibs/pugwash/speech.py:232"
   ],
   "Please wait.": [
     "pylibs/pugwash/theme.py:450"
